@@ -45,7 +45,7 @@ function Demo({ slug }) {
           <button type="button" className="key" onClick={demo.reset} disabled={!demo.canReplay}>Reset</button>
         </div>
         <div>
-          <h4 className="font-semibold">So far</h4>
+          <h3 className="font-semibold">So far</h3>
           {demo.log.length ? (
             <ol className="mt-2 max-h-64 space-y-1.5 overflow-y-auto text-[0.9375rem]" data-testid="log">
               {demo.log.map((entry, i) => (
@@ -60,7 +60,7 @@ function Demo({ slug }) {
           )}
         </div>
         <div className="mt-auto border-t border-line pt-5">
-          <h4 className="font-semibold">What this demonstrates</h4>
+          <h3 className="font-semibold">What this demonstrates</h3>
           <p className="mt-1 text-[0.9375rem] text-muted">{shows}</p>
           <Link to={`/work/${slug}`} className="link mt-2 inline-flex min-h-11 items-center gap-1.5">{project.name} case study <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>

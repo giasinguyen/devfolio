@@ -79,7 +79,8 @@ export default function SkillsAndProjects() {
           <div id="all-projects" className="lg:col-span-6">
             <div className="lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto lg:rounded-2xl lg:bg-white lg:p-7">
               <div className="flex min-h-12 items-center justify-between gap-4">
-                <h3 className="text-xl" role="status">{filter ? `Projects using ${skillById(filter).name}` : 'All projects'}</h3>
+                <h3 className="text-xl">{filter ? `Projects using ${skillById(filter).name}` : 'All projects'}</h3>
+                <span role="status" className="sr-only">{filter && `Showing ${list.length} of ${projects.length} projects`}</span>
                 {filter && <button type="button" onClick={() => setFilter(null)} className="link inline-flex min-h-11 items-center gap-1.5"><X size={17} aria-hidden="true" /> Show all</button>}
               </div>
               <ul className="mt-2 border-t border-line">

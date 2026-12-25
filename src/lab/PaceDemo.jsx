@@ -35,7 +35,7 @@ export default function PaceDemo({ demo: { state, act } }) {
   return (
     <div className="grid gap-10 md:grid-cols-2">
       <div>
-        <h4 className="text-lg font-semibold">Client’s phone</h4>
+        <h3 className="text-lg font-semibold">Client’s phone</h3>
         <p className="mt-1 text-muted" data-testid="client-status">{clientStatus[state.stage]}</p>
         <div className="mt-4 space-y-2" role="group" aria-label="Sessions this week">
           {DAYS.map((day) => (
@@ -62,7 +62,7 @@ export default function PaceDemo({ demo: { state, act } }) {
       </div>
 
       <div>
-        <h4 className="text-lg font-semibold">Coach’s screen</h4>
+        <h3 className="text-lg font-semibold">Coach’s screen</h3>
         {picking && <p className="mt-1 text-muted">No request yet.</p>}
         {state.stage === 'sent' && (
           <>

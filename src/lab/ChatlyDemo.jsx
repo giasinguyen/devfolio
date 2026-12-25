@@ -54,7 +54,7 @@ export default function ChatlyDemo({ demo: { state, act } }) {
         </Phone>
       </div>
 
-      <h4 className="mt-7 font-semibold">What travels between them</h4>
+      <h3 className="mt-7 font-semibold">What travels between them</h3>
       <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Events">
         <table className="w-full min-w-[30rem] text-left text-[0.9375rem]">
           <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-4 font-semibold">From</th><th className="py-2 pr-4 font-semibold">To</th><th className="py-2 font-semibold">Event</th></tr></thead>
