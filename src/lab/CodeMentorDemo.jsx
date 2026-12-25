@@ -1,4 +1,6 @@
-import { Check, X } from '../components/icons'
+import { motion } from 'framer-motion'
+import { snap } from '../components/ease'
+import Checks from './Checks'
 import Pick from './Pick'
 import { actions, CHECKS, check, people, resources } from './codementor'
 
@@ -22,28 +24,15 @@ export default function CodeMentorDemo({ demo: { state, act } }) {
         <div><dt className="font-semibold">Rights lent to the assistant</dt><dd className="text-muted">Read and explain approved sources. Never edit.</dd></div>
       </dl>
 
-      <ol className="mt-6 space-y-2" aria-label="Checks in order">
-        {Array.from({ length: CHECKS }, (_, i) => {
-          const done = state.done[i]
-          const skipped = !done && state.result
-          return (
-            <li key={i} className={`grid grid-cols-[1.75rem_1fr] gap-x-3 rounded-xl px-4 py-3 ${done ? 'bg-tint' : 'border border-dashed border-line'}`}>
-              <span className="mt-0.5 text-orange">{done && (done.pass ? <Check size={22} aria-hidden="true" /> : <X size={22} aria-hidden="true" />)}</span>
-              <span>
-                <span className={done ? 'font-semibold' : 'text-muted'}>{check(state, i).title}</span>
-                {done && <span className="block text-[0.9375rem] text-muted"><span className="sr-only">{done.pass ? 'Passed. ' : 'Failed. '}</span>{done.why}</span>}
-                {skipped && <span className="block text-[0.9375rem] text-muted">Not reached</span>}
-              </span>
-            </li>
-          )
-        })}
-      </ol>
+      <div className="mt-6">
+        <Checks label="Checks in order" finished={Boolean(state.result)} items={Array.from({ length: CHECKS }, (_, i) => ({ title: check(state, i).title, done: state.done[i] }))} />
+      </div>
 
-      <p role="status" data-testid="decision" className={`mt-5 rounded-xl px-4 py-3.5 text-lg font-semibold ${state.result === 'allow' ? 'bg-orange text-white' : state.result === 'deny' ? 'border-2 border-orange text-orange-deep' : 'bg-white text-muted'}`}>
+      <motion.p key={state.result ?? 'open'} initial={{ scale: state.result ? 0.9 : 1, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={snap} role="status" data-testid="decision" className={`mt-5 rounded-xl px-4 py-3.5 text-lg font-semibold ${state.result === 'allow' ? 'bg-orange text-white' : state.result === 'deny' ? 'border-2 border-orange text-orange-deep' : 'bg-white text-muted'}`}>
         {state.result === 'allow' && 'Allow. The answer is shown with its sources.'}
         {state.result === 'deny' && `Deny. ${state.done.at(-1).why}`}
         {!state.result && 'Press Step to run the checks one by one.'}
-      </p>
+      </motion.p>
     </div>
   )
 }

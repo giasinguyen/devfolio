@@ -1,6 +1,9 @@
-import { Check, X } from '../components/icons'
+import { AnimatePresence, motion } from 'framer-motion'
+import { arrive } from '../components/ease'
 import { copies, services, stages, tokens } from './accesstrade'
+import Checks from './Checks'
 import Pick from './Pick'
+import Wire from './Wire'
 
 const rows = [['Order 1042', '120,000'], ['Order 1057', '86,000'], ['Order 1063', '240,000']]
 
@@ -19,6 +22,14 @@ const logs = {
   error: 'orders call failed, no saved copy, 503',
 }
 
+// Where the request has just been, as station numbers on the wire.
+function trips({ done, result }) {
+  if (!done.length) return [[0, 0]]
+  if (done.length === 1) return [result ? [1, 0] : [0, 1]]
+  if (done.length === 2) return [result ? [2, 0] : [1, 2]]
+  return [[3, 0]]
+}
+
 export default function AccesstradeDemo({ demo: { state, act } }) {
   const set = (field) => (value) => act({ type: 'set', field, value })
   const screen = screens[state.result]
@@ -29,36 +40,30 @@ export default function AccesstradeDemo({ demo: { state, act } }) {
         <Pick label="The orders service" options={services} value={state.service} onChange={set('service')} />
         <Pick label="A copy from earlier" options={copies} value={state.copy} onChange={set('copy')} />
       </div>
-      <div className="mt-8 grid gap-8 md:grid-cols-[1.15fr_1fr]">
-        <ol className="space-y-2" aria-label="What the server does">
-          {stages.map((stage, i) => {
-            const done = state.done[i]
-            return (
-              <li key={i} className={`grid grid-cols-[1.75rem_1fr] gap-x-3 rounded-xl px-4 py-3.5 ${done ? 'bg-tint' : 'border border-dashed border-line'}`}>
-                <span className="mt-0.5 text-orange">{done && (done.pass ? <Check size={22} aria-hidden="true" /> : <X size={22} aria-hidden="true" />)}</span>
-                <span>
-                  <span className={done ? 'font-semibold' : 'text-muted'}>{stage(state).title}</span>
-                  {done && <span className="block text-[0.9375rem] text-muted">{done.why}</span>}
-                  {!done && state.result && <span className="block text-[0.9375rem] text-muted">Not needed</span>}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
+      <div className="mt-6"><Wire stations={['Member', 'Our server', 'Orders service', 'Saved copy']} trips={trips(state)} turn={state.done.length} /></div>
+      <div className="mt-6 grid gap-8 md:grid-cols-[1.15fr_1fr]">
+        <Checks
+          label="What the server does" idle="Not needed" finished={Boolean(state.result)}
+          items={stages.map((stage, i) => ({ title: stage(state).title, done: state.done[i], timed: i === 1 && state.service !== 'down' }))}
+        />
         <div className="flex min-h-72 flex-col overflow-hidden rounded-2xl border border-line">
           <p className="bg-orange px-4 py-3 font-semibold text-white">What the member sees</p>
-          <div className="flex-1 p-4" role="status" data-testid="member-screen">
-            {!screen && <p className="text-muted">Press Step to follow the request.</p>}
-            {screen && <p className="text-lg font-semibold">{screen.title}</p>}
-            {screen?.note && <p className="mt-0.5 text-[0.9375rem] text-muted">{screen.note}</p>}
-            {screen?.text && <p className="mt-1">{screen.text}</p>}
-            {screen?.note && (
-              <ul className="mt-3 border-t border-line">
-                {rows.slice(0, state.result === 'saved' ? 2 : 3).map(([name, value]) => (
-                  <li key={name} className="flex justify-between border-b border-line py-2 text-[0.9375rem]"><span>{name}</span><span className="tabular-nums">{value}</span></li>
-                ))}
-              </ul>
-            )}
+          <div className="flex-1 overflow-hidden p-4" role="status" data-testid="member-screen">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={state.result ?? 'waiting'} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.24, ease: arrive }}>
+                {!screen && <p className="text-muted">Press Step to follow the request.</p>}
+                {screen && <p className="text-lg font-semibold">{screen.title}</p>}
+                {screen?.note && <p className="mt-0.5 text-[0.9375rem] text-muted">{screen.note}</p>}
+                {screen?.text && <p className="mt-1">{screen.text}</p>}
+                {screen?.note && (
+                  <ul className="mt-3 border-t border-line">
+                    {rows.slice(0, state.result === 'saved' ? 2 : 3).map(([name, value], i) => (
+                      <motion.li key={name} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: arrive, delay: 0.15 + i * 0.08 }} className="flex justify-between border-b border-line py-2 text-[0.9375rem]"><span>{name}</span><span className="tabular-nums">{value}</span></motion.li>
+                    ))}
+                  </ul>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
           <p className="border-t border-line bg-tint px-4 py-3 text-sm"><span className="font-semibold">In our log: </span><code className="font-mono">{logs[state.result] ?? 'nothing yet'}</code></p>
         </div>

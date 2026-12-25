@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import ProjectLink from '../components/ProjectLink'
 import { ArrowRight, Check } from '../components/icons'
 import { featured } from '../data/projects'
 import { useDemo } from './useDemo'
 import Mark from '../components/Mark'
+import { Words } from '../components/Motion'
+import { arrive } from '../components/ease'
 import { accesstradeDemo } from './accesstrade'
 import AccesstradeDemo from './AccesstradeDemo'
 import { paceDemo } from './pace'
@@ -58,10 +62,10 @@ function Demo({ slug }) {
           {demo.log.length ? (
             <ol className="mt-2 max-h-64 space-y-1.5 overflow-y-auto text-[0.9375rem]" data-testid="log">
               {demo.log.map((entry, i) => (
-                <li key={i} className={`grid grid-cols-[1.25rem_1fr] gap-2 ${entry.done ? '' : 'text-muted'}`}>
+                <motion.li key={i} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, ease: arrive }} className={`grid grid-cols-[1.25rem_1fr] gap-2 ${entry.done ? '' : 'text-muted'}`}>
                   <span className="mt-0.5">{entry.done && <Check size={17} aria-hidden="true" />}</span>
                   {entry.text}
-                </li>
+                </motion.li>
               ))}
             </ol>
           ) : (
@@ -71,7 +75,7 @@ function Demo({ slug }) {
         <div className="mt-auto border-t border-line pt-5">
           <h3 className="font-semibold">What this demonstrates</h3>
           <p className="mt-1 text-[0.9375rem] text-muted">{shows}</p>
-          <Link to={`/work/${slug}`} className="link mt-2 inline-flex min-h-11 items-center gap-1.5">{project.name} case study <ArrowRight size={17} aria-hidden="true" /></Link>
+          <ProjectLink slug={slug} className="nudge link mt-2 inline-flex min-h-11 items-center gap-1.5">{project.name} case study <ArrowRight size={17} aria-hidden="true" /></ProjectLink>
         </div>
       </aside>
     </div>
@@ -83,6 +87,11 @@ export default function Lab() {
   const asked = new URLSearchParams(search).get('demo')
   const [tab, setTab] = useState(demos[asked] ? asked : 'accesstrade')
   const tabs = useRef({})
+  // The orange field opens to full width as it arrives.
+  const ref = useRef(null)
+  const calm = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.25'] })
+  const clipPath = useTransform(scrollYProgress, [0, 1], ['inset(0% 3% 0% 3% round 40px)', 'inset(0% 0% 0% 0% round 0px)'])
   useEffect(() => { if (demos[asked]) setTab(asked) }, [asked, key])
 
   const onKeyDown = (e) => {
@@ -96,9 +105,10 @@ export default function Lab() {
   }
 
   return (
-    <section id="lab" aria-labelledby="lab-title" className="on-orange bg-orange py-20 text-white lg:py-28">
-      <div className="wrap">
-        <h2 id="lab-title" className="h-section">Engineering Lab</h2>
+    <section ref={ref} id="lab" aria-labelledby="lab-title" className="on-orange relative py-20 text-white lg:py-28">
+      <motion.div aria-hidden="true" className="absolute inset-0 bg-orange" style={calm ? undefined : { clipPath }} />
+      <div className="wrap relative">
+        <h2 id="lab-title" className="h-section"><Words>Engineering Lab</Words></h2>
         <p className="measure mt-4 text-lg">Four interactive demos of the ideas behind those projects. They run in your browser with made-up data, and they are not copies of the real systems.</p>
         <div role="tablist" aria-label="Demos" className="mt-8 flex flex-wrap gap-2" onKeyDown={onKeyDown}>
           {featured.map((p) => (
@@ -109,9 +119,9 @@ export default function Lab() {
           ))}
         </div>
         {featured.map((p) => (
-          <div key={p.slug} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} hidden={tab !== p.slug} className="mt-4 overflow-hidden rounded-2xl bg-white text-ink">
+          <motion.div key={p.slug} animate={tab === p.slug ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }} transition={{ duration: tab === p.slug ? 0.5 : 0, ease: arrive }} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} hidden={tab !== p.slug} className="mt-4 overflow-hidden rounded-2xl bg-white text-ink">
             <Demo slug={p.slug} />
-          </div>
+          </motion.div>
         ))}
       </div>
     </section>

@@ -1,7 +1,14 @@
+import { AnimatePresence, motion } from 'framer-motion'
 import { Check, X, Clock } from '../components/icons'
+import { snap, travel } from '../components/ease'
 import { conflicts, paceDemo, sessions } from './pace'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+// One chip per chosen session. It keeps its identity, so it travels when its place on the page changes.
+const Chip = ({ id, gone }) => (
+  <motion.span layoutId={`session-${id}`} transition={travel} className={`mr-1.5 inline-block rounded-md px-2 py-0.5 font-mono text-sm ${gone ? 'bg-orange-soft' : 'bg-orange text-white'}`}>{paceDemo.label(id)}</motion.span>
+)
 
 function SessionList({ ids, taken, empty }) {
   if (!ids.length) return <p className="text-muted">{empty}</p>
@@ -11,7 +18,7 @@ function SessionList({ ids, taken, empty }) {
         const gone = taken.includes(id)
         return (
           <li key={id} className="flex min-h-11 items-center justify-between gap-3 py-1.5">
-            <span className={gone ? 'line-through' : ''}><span className="font-mono text-[0.9375rem]">{paceDemo.label(id)}</span> {sessions.find((s) => s.id === id).name}</span>
+            <span className={gone ? 'line-through' : ''}><Chip id={id} gone={gone} /> {sessions.find((s) => s.id === id).name}</span>
             <span className="flex items-center gap-1.5 text-[0.9375rem] font-semibold">{gone ? <><X size={17} aria-hidden="true" /> No longer open</> : <><Check size={17} aria-hidden="true" /> Open</>}</span>
           </li>
         )
@@ -56,7 +63,12 @@ export default function PaceDemo({ demo: { state, act } }) {
             </div>
           ))}
         </div>
-        <button type="button" className="key key-main mt-5" disabled={!picking || !state.picked.length || lost.length > 0} onClick={() => act({ type: 'send' })}>
+        <div className="mt-5 min-h-8" aria-hidden="true">
+          <AnimatePresence>
+            {picking && state.picked.map((id) => <motion.span key={id} initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={snap} className="inline-block"><Chip id={id} /></motion.span>)}
+          </AnimatePresence>
+        </div>
+        <button type="button" className="key key-main mt-3" disabled={!picking || !state.picked.length || lost.length > 0} onClick={() => act({ type: 'send' })}>
           {state.picked.length ? `Send ${state.picked.length} ${state.picked.length === 1 ? 'session' : 'sessions'} to the coach` : 'Send to the coach'}
         </button>
       </div>
@@ -67,6 +79,7 @@ export default function PaceDemo({ demo: { state, act } }) {
         {state.stage === 'sent' && (
           <>
             <p className="mt-1 text-muted">One new request.</p>
+            <p className="mt-3 min-h-8" aria-hidden="true">{state.picked.map((id) => <Chip key={id} id={id} gone={state.taken.includes(id)} />)}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" className="key" onClick={() => act({ type: 'open' })}>Open the request</button>
               <button type="button" className="key" disabled={state.taken.length > 0} onClick={() => act({ type: 'take' })}><Clock size={17} aria-hidden="true" /> Fill one session first</button>
