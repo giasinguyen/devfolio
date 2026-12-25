@@ -397,9 +397,9 @@ function lightPool() {
   const canvas = Object.assign(document.createElement('canvas'), { width: 256, height: 256 })
   const c = canvas.getContext('2d')
   const g = c.createRadialGradient(128, 128, 0, 128, 128, 128)
-  g.addColorStop(0, 'rgba(255,146,92,0.62)')
-  g.addColorStop(0.45, 'rgba(255,120,62,0.3)')
-  g.addColorStop(1, 'rgba(255,110,50,0)')
+  g.addColorStop(0, 'rgba(255,203,176,0.85)')
+  g.addColorStop(0.45, 'rgba(255,221,204,0.5)')
+  g.addColorStop(1, 'rgba(255,240,232,0)')
   c.fillStyle = g
   c.fillRect(0, 0, 256, 256)
   const texture = new CanvasTexture(canvas)
@@ -408,6 +408,7 @@ function lightPool() {
 }
 
 // The page itself is the backdrop. The floor is only light and shadow, so the set has no edges.
+// The disc is a paper backdrop: it carries the colour that the page no longer does.
 function Floor() {
   const pool = useMemo(lightPool, [])
   useEffect(() => () => pool.dispose(), [pool])
@@ -419,10 +420,14 @@ function Floor() {
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[40, 24]} />
-        <shadowMaterial color="#6a1d00" opacity={0.42} depthWrite={false} />
+        <shadowMaterial color="#5b3a28" opacity={0.3} depthWrite={false} />
+      </mesh>
+      <mesh position={[0.4, 2.1, -1.5]} rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[2.08, 2.08, 0.07, 96]} />
+        <meshStandardMaterial color={ORANGE} roughness={0.9} />
       </mesh>
       <RoundedBox args={[4.75, 0.025, 1.75]} radius={0.012} smoothness={3} position={[0.42, 0.012, 1.66]} receiveShadow>
-        <meshStandardMaterial color="#a83400" roughness={1} />
+        <meshStandardMaterial color={ORANGE} roughness={0.95} />
       </RoundedBox>
     </>
   )
@@ -482,7 +487,7 @@ function Desk({ wrap, words, shot, hint, scroll, beside, selected, onSelect, onO
         <Lightformer form="rect" intensity={5} position={[-5, 5, 4]} scale={[7, 5, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={2.4} position={[6, 3, 2]} scale={[2, 6, 1]} target={[0, 1, 0]} />
         <Lightformer form="rect" intensity={1.6} position={[0, 7, -2]} scale={[10, 3, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={0.8} color="#ff6a2b" position={[0, -4, 1]} scale={[16, 12, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={0.8} color="#ffe9dd" position={[0, -4, 1]} scale={[16, 12, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.1} position={[0, 1, 8]} scale={[12, 3, 1]} target={[0, 1, 0]} />
       </Environment>
       <directionalLight
@@ -491,7 +496,7 @@ function Desk({ wrap, words, shot, hint, scroll, beside, selected, onSelect, onO
         shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-4}
       />
       <Floor />
-      <ContactShadows frames={1} position={[0, 0.0262, 0.4]} scale={[11, 7]} far={1.1} blur={1.7} resolution={1024} opacity={0.6} color="#5a1800" />
+      <ContactShadows frames={1} position={[0, 0.0262, 0.4]} scale={[11, 7]} far={1.1} blur={1.7} resolution={1024} opacity={0.55} color="#4a2a18" />
       <Monitor texture={textures[active]} target={target(`Open the ${featured[active].name} case study`, onOpen)} />
       <Keyboard ripple={ripple} />
       <group position={[1.58, 0.02, 1.62]}>

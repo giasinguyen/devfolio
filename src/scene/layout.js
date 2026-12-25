@@ -7,18 +7,18 @@ export const STILL = { width: 1600, height: 1000 }
 // Same rule as `.wrap` in index.css.
 const container = (w) => Math.min(w, Math.max(1312, Math.min(w * 0.72, 1760)))
 
-function camera(w, h, units, room, x, y) {
-  const distance = Math.max(11.6, units / (room / w) / (2 * HALF * (w / h)))
+function camera(w, h, units, room, x, y, nearest) {
+  const distance = Math.max(nearest, units / (room / w) / (2 * HALF * (w / h)))
   return { distance, x, y, view: 2 * distance * HALF }
 }
 
 export function deskLayout(w, h, beside) {
-  if (!beside) return camera(w, h, 7.4, w, 0, 0)
+  if (!beside) return camera(w, h, 7.4, w, 0, 0, 12.4)
   const wrap = container(w)
   const left = (w - wrap) / 2 + 40
-  const from = left + Math.min(640, (wrap - 80) * 0.5)
+  const from = left + Math.min(670, (wrap - 80) * 0.54)
   const to = w - (w - wrap) / 2 - 24 + (w - wrap) * 0.12
-  return camera(w, h, 6.1, to - from, (from + to) / 2 - w / 2, h * -0.055)
+  return camera(w, h, 6.1, to - from, (from + to) / 2 - w / 2, h * -0.045, 13)
 }
 
 const stillView = deskLayout(STILL.width, STILL.height, false).view

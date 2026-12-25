@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion, useMotionValue, useSpring } from 'framer-motion'
 import { bySlug, picture } from '../data/projects'
 import { stillBox } from '../scene/layout'
 import { useOpenProject } from './useOpenProject'
@@ -22,6 +23,11 @@ export default function DeskStage({ wrap, words, mode, selected, onSelect, class
   const [ready, setReady] = useState(false)
   const [idle, setIdle] = useState(false)
   const [over, setOver] = useState(null)
+  const [inside, setInside] = useState(false)
+  const pointerX = useMotionValue(0)
+  const pointerY = useMotionValue(0)
+  const hintX = useSpring(pointerX, { stiffness: 600, damping: 45 })
+  const hintY = useSpring(pointerY, { stiffness: 600, damping: 45 })
   const navigate = useNavigate()
   const openProject = useOpenProject()
   const project = bySlug(selected)
@@ -45,8 +51,19 @@ export default function DeskStage({ wrap, words, mode, selected, onSelect, class
 
   const showScene = mode.live && ready
 
+  const follow = (e) => {
+    if (e.pointerType !== 'mouse') return
+    const r = stage.current.getBoundingClientRect()
+    const x = Math.min(e.clientX - r.left + 18, r.width - 330)
+    const y = e.clientY - r.top + 22
+    if (!inside) { hintX.jump(x); hintY.jump(y) }
+    pointerX.set(x)
+    pointerY.set(y)
+    setInside(true)
+  }
+
   return (
-    <div ref={stage} data-picture={selected} data-stage={showScene ? 'webgl' : 'still'} className={`overflow-hidden ${className}`}>
+    <div ref={stage} onPointerMove={follow} onPointerLeave={() => setInside(false)} data-picture={selected} data-stage={showScene ? 'webgl' : 'still'} className={`overflow-hidden ${className}`}>
       <img
         src={`/media/desk-${selected}.webp`}
         alt={`A desk with a monitor, a keyboard and a framed photo. The screen shows ${project.name}.`}
@@ -69,10 +86,14 @@ export default function DeskStage({ wrap, words, mode, selected, onSelect, class
         <img ref={shot} {...picture(project)} sizes="80vw" alt="" className="pointer-events-none absolute left-1/2 top-1/2 max-w-none -translate-x-1/2 -translate-y-1/2 object-cover opacity-0" />
       )}
       {mode.live && (
-        <div className="wrap pointer-events-none absolute inset-x-0 top-5 hidden justify-end xl:flex">
-          <p ref={hint} aria-hidden="true" className={`text-[0.9375rem] font-medium text-white ${showScene ? '' : 'invisible'}`}>
-            {over ?? 'Drag to look around. Click a key, the screen or the photo.'}
-          </p>
+        // Says what a click would do, next to the pointer. The outer box fades with the scroll, the inner one follows the mouse.
+        <div ref={hint} aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
+          <motion.p
+            className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-orange px-3.5 py-1.5 text-sm font-semibold text-white"
+            style={{ x: hintX, y: hintY }} initial={false} animate={{ opacity: showScene && inside ? 1 : 0, scale: showScene && inside ? 1 : 0.8 }} transition={{ duration: 0.18 }}
+          >
+            {over ?? 'Drag to look around'}
+          </motion.p>
         </div>
       )}
       {mode.canAsk && (
