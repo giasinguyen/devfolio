@@ -48,6 +48,14 @@
   .h-section { font-size: clamp(2rem, 4vw, 3.25rem); }
   .measure { max-width: 66ch; }
 
+  /* Words slide up behind this edge. The padding keeps marks such as ễ and ầ from being cut. */
+  .word-mask { display: inline-block; overflow: clip; vertical-align: top; padding: 0.24em 0.04em 0.16em; margin: -0.24em -0.04em -0.16em; }
+  .rise { animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--at, 0ms); }
+  .word-mask > .rise { display: inline-block; --from: 115%; --fade: 1; }
+  @keyframes rise { from { transform: translateY(var(--from, 1.25rem)); opacity: var(--fade, 0); } }
+  @keyframes key-in { from { transform: translateY(-1.5rem); opacity: 0; } 60% { transform: translateY(3px); opacity: 1; } }
+  .key-in { animation: key-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--at, 0ms); }
+
   .link {
     color: var(--color-orange-deep);
     font-weight: 550;
@@ -66,6 +74,10 @@
   .btn:hover:not(:disabled) { background: var(--color-orange-deep); }
   .btn:active:not(:disabled) { transform: translateY(1px); }
   .btn:disabled { background: var(--color-orange-soft); color: var(--color-muted); }
+  .btn svg, .link svg, .nudge svg { transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .btn:hover svg, .nudge:hover svg { transform: translateX(4px); }
+  .link:hover svg.lucide-arrow-up-right { transform: translate(2px, -2px); }
+  .link:hover svg.lucide-arrow-left { transform: translateX(-4px); }
   .btn-invert { background: #fff; color: var(--color-orange-deep); }
   .btn-invert:hover:not(:disabled) { background: var(--color-orange-soft); }
   .link-invert { color: #fff; }
@@ -97,6 +109,20 @@
     background: #8f2d00; border-color: #8f2d00; box-shadow: inset 0 -1px 0 #6e2200;
   }
 
+  /* The row fills from the left, like a key travelling down. */
+  .skill::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-orange-soft);
+    transform: scaleX(0); transform-origin: left; transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms;
+  }
+  .skill:hover::before { transform: scaleX(1); }
+  .skill[aria-pressed="true"]::before { background: var(--color-orange); transform: scaleX(1); }
+
+  .sending { display: inline-flex; gap: 4px; }
+  .sending i { width: 5px; height: 5px; border-radius: 9px; background: currentColor; animation: sending 900ms ease-in-out infinite; }
+  .sending i:nth-child(2) { animation-delay: 120ms; }
+  .sending i:nth-child(3) { animation-delay: 240ms; }
+  @keyframes sending { 40% { transform: translateY(-5px); } 80% { transform: none; } }
+
   .desk canvas { cursor: grab; }
   .desk canvas[data-target] { cursor: pointer; }
   .desk canvas[data-dragging] { cursor: grabbing; }
@@ -108,6 +134,13 @@
   .field[aria-invalid="true"] { border: 2px solid #a3170b; }
 }
 
+/* Opening a project carries its picture from the list to the top of its page. */
+::view-transition-group(project-picture) { animation-duration: 620ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+::view-transition-old(project-picture), ::view-transition-new(project-picture) { height: 100%; width: 100%; object-fit: cover; object-position: top; }
+::view-transition-old(root) { animation-duration: 180ms; }
+::view-transition-new(root) { animation-duration: 420ms; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-delay: 0ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

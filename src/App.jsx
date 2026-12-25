@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
+import { MotionConfig } from 'framer-motion'
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
@@ -12,7 +13,7 @@ const OLD_ANCHORS = { about: 'profile', projects: 'work', 'tech-stack': 'skills'
 function ScrollToTarget() {
   const { pathname, hash, key } = useLocation()
   const type = useNavigationType()
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (hash) {
       const id = decodeURIComponent(hash.slice(1))
       const target = document.getElementById(OLD_ANCHORS[id] ?? id)
@@ -27,13 +28,13 @@ function ScrollToTarget() {
 
 export default function App() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <a href="#main" className="btn sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
         Skip to content
       </a>
       <ScrollToTarget />
       <Nav />
-      <main id="main" tabIndex={-1} className="outline-none">
+      <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/work/:slug" element={<CaseStudy />} />
@@ -41,6 +42,6 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
-    </>
+    </MotionConfig>
   )
 }
