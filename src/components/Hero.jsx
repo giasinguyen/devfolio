@@ -9,13 +9,13 @@ import { useSceneMode } from './useSceneMode'
 
 export default function Hero() {
   const wrap = useRef(null)
-  const [selected, setSelected] = useState('pace')
+  const [selected, setSelected] = useState('accesstrade')
   const mode = useSceneMode()
   const project = bySlug(selected)
 
   return (
     <section ref={wrap} aria-labelledby="hero-name" className={mode.scroll ? 'relative h-[165svh]' : 'relative'}>
-      <div className={`grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ${mode.scroll ? 'sticky top-16 h-[calc(100svh-4rem)] min-h-[37rem]' : 'lg:min-h-[calc(100svh-4rem)]'}`}>
+      <div className={`grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[1440px]:grid-cols-[calc((100vw-82rem)/2+33.5rem)_minmax(0,1fr)] ${mode.scroll ? 'sticky top-16 h-[calc(100svh-4rem)] min-h-[37rem]' : 'lg:min-h-[calc(100svh-4rem)]'}`}>
         <div className="flex flex-col justify-center gap-6 px-[clamp(1.25rem,4vw,2.5rem)] py-9 lg:py-6 lg:pl-[max(2.5rem,calc((100vw-82rem)/2+2.5rem))] lg:pr-10">
           <div>
             <h1 id="hero-name" className="text-[clamp(2.75rem,5.1vw,4.75rem)] leading-[1.08] tracking-[-0.035em]">
@@ -25,17 +25,17 @@ export default function Hero() {
             <p className="mt-1 text-muted">{profile.level}, {profile.city}</p>
           </div>
           <p className="max-w-[46ch] text-lg leading-relaxed">
-            I build web and mobile applications, mostly with Java and Spring Boot on the server. I work at two companies while finishing my graduation project, CodeMentor.
+            I build web and mobile applications, mostly with Java and Spring Boot on the server. My main job is at ACCESSTRADE Global, alongside product work at Pace Training and my graduation project, CodeMentor.
           </p>
           <ul className="flex flex-wrap gap-x-8 gap-y-4" aria-label="Where I work now">
             {jobs.map((job) => (
               <li key={job.id}>
                 <Link to="/#experience" className="group flex min-h-11 items-center gap-3">
                   {job.wideLogo ? (
-                    <img src={job.logo} alt={job.company} width="350" height="50" className="h-5 w-auto sm:h-6" />
+                    <img src={job.logo} alt={job.company} width="350" height="50" className="h-6 w-auto sm:h-7" />
                   ) : (
                     <>
-                      <img src={job.logo} alt="" width="36" height="36" className="rounded-lg" />
+                      <img src={job.logo} alt="" width="32" height="32" className="rounded-lg" />
                       <span className="font-semibold">{job.company}</span>
                     </>
                   )}
@@ -54,13 +54,13 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-col bg-orange">
+        <div className="on-orange flex min-h-0 flex-col bg-orange">
           <DeskStage wrap={wrap} mode={mode} selected={selected} onSelect={setSelected} />
-          <div className="relative z-10 flex flex-col gap-4 bg-ink px-[clamp(1.25rem,3vw,2rem)] py-5 text-white xl:flex-row xl:items-center xl:justify-between">
+          <div className="relative z-10 flex flex-col gap-2.5 bg-orange px-[clamp(1.25rem,3vw,2rem)] py-5 text-white">
             <ProjectKeys value={selected} onChange={setSelected} label="Choose the project on the screen" />
-            <div className="xl:text-right" aria-live="polite">
-              <p className="text-[0.9375rem] leading-snug text-white/85">{project.kind}. {project.subtitle}.</p>
-              <Link to={`/work/${selected}`} className="inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-orange decoration-2 underline-offset-4 hover:decoration-white">
+            <div className="flex flex-wrap items-center justify-between gap-x-6" aria-live="polite">
+              <p>{project.kind}. {project.subtitle}.</p>
+              <Link to={`/work/${selected}`} className="inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-2 underline-offset-4 hover:no-underline">
                 Open the {project.name} case study <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>

@@ -1,194 +1,298 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { RoundedBox, useTexture } from '@react-three/drei'
-import { Color, MathUtils, Object3D, SRGBColorSpace } from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { ContactShadows, Environment, Lightformer, RoundedBox, useTexture } from '@react-three/drei'
+import { CanvasTexture, Color, ImageLoader, InstancedBufferAttribute, MathUtils, NeutralToneMapping, Object3D, SRGBColorSpace, Vector3 } from 'three'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { featured, picture } from '../data/projects'
-import { usePortrait } from '../components/usePortrait'
 import { portraits } from '../data/profile'
+import { usePortrait } from '../components/usePortrait'
+import { capGeometry, COLUMNS, keyboard, legendTexture, LINES } from './keys'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const FOV = 28
-const SCREEN = { w: 4, h: 2.5, y: 2.12, z: -0.42 }
-const REST = { px: -4.3, py: 4.5, pz: 10.6, tx: -0.18, ty: 1.42, tz: 0.35 }
-const FRONT = { px: 0, py: 2.5, pz: 9.4, tx: 0, ty: 1.75, tz: 0 }
+const ORANGE = '#d44500'
+const FOV = 26
+const SCREEN = { w: 4.16, h: 2.6, y: 2.14, z: -0.5 }
+const REST = { px: -4.0, py: 3.95, pz: 11.2, tx: -0.1, ty: 1.4, tz: 0.2 }
+const FRONT = { px: 0, py: 2.45, pz: 9.6, tx: 0, ty: 1.7, tz: 0 }
+const { damp, clamp, degToRad } = MathUtils
 
 // Narrow stages see less from side to side, so the camera steps back.
-const backOff = (aspect) => Math.max(1, 1.22 / aspect)
+const backOff = (aspect) => Math.max(1, 1.2 / aspect)
 
-function CameraRig({ wrap, shot, scroll }) {
-  const { camera, size, invalidate } = useThree()
+function CameraRig({ wrap, shot, hint, scroll }) {
+  const { camera, size, gl, invalidate } = useThree()
   const aspect = size.width / size.height
-  const view = useRef({ ...REST })
+  const view = useRef({ ...REST, free: 1 })
+  const look = useRef({ yaw: 0, pitch: 0, toYaw: 0, toPitch: 0, ease: 4 })
+  const tmp = useMemo(() => ({ at: new Vector3(), arm: new Vector3(), up: new Vector3(0, 1, 0), side: new Vector3() }), [])
 
+  // Scrolling through the hero moves the camera to the front, then into the screen.
   useLayoutEffect(() => {
     const v = view.current
     const k = backOff(aspect)
-    Object.assign(v, REST, { px: REST.px * k, py: REST.py * k, pz: REST.pz * k })
+    Object.assign(v, REST, { px: REST.px * k, py: REST.py * k, pz: REST.pz * k, free: 1 })
     invalidate()
     if (!scroll) return
     // Stop where the screen covers the stage, the same rule as object-fit: cover in the page.
     const visible = Math.min(SCREEN.h, SCREEN.w / aspect)
-    const distance = visible / 2 / Math.tan(MathUtils.degToRad(FOV / 2))
+    const distance = visible / 2 / Math.tan(degToRad(FOV / 2))
     const ctx = gsap.context(() => {
       gsap
         .timeline({
           defaults: { ease: 'none' },
-          scrollTrigger: { trigger: wrap.current, start: 'top top+=64', end: 'bottom bottom', scrub: true },
+          scrollTrigger: { trigger: wrap.current, start: 'top top+=64', end: 'bottom bottom', scrub: 0.35 },
           onUpdate: invalidate,
         })
         .to(v, { ...FRONT, py: FRONT.py * k, pz: FRONT.pz * k, duration: 0.45, ease: 'power1.inOut' })
-        .to(v, { px: 0, py: SCREEN.y, pz: SCREEN.z + 0.005 + distance, tx: 0, ty: SCREEN.y, tz: SCREEN.z, duration: 0.43, ease: 'power1.inOut' })
+        .to(v, { free: 0, duration: 0.45 }, 0)
+        .to(hint.current, { opacity: 0, duration: 0.15 }, 0.1)
+        .to(v, { px: 0, py: SCREEN.y, pz: SCREEN.z + distance, tx: 0, ty: SCREEN.y, tz: SCREEN.z, duration: 0.43, ease: 'power1.inOut' }, 0.45)
         .to(shot.current, { opacity: 1, duration: 0.1 })
         .to({}, { duration: 0.04 }) // hold, so the handover is complete before the hero scrolls away
     })
     return () => ctx.revert()
-  }, [aspect, scroll, wrap, shot, invalidate])
+  }, [aspect, scroll, wrap, shot, hint, invalidate])
 
-  useFrame(() => {
+  // Moving the mouse leans the view a little. Dragging turns it further, and letting go brings it back.
+  useEffect(() => {
+    const el = gl.domElement
+    const l = look.current
+    let drag = null
+    const hover = (e) => {
+      if (drag) return
+      const r = el.getBoundingClientRect()
+      l.toYaw = -clamp((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5) * degToRad(9)
+      l.toPitch = clamp((e.clientY - r.top) / r.height - 0.5, -0.5, 0.5) * degToRad(4)
+      l.ease = 4
+      invalidate()
+    }
+    const down = (e) => {
+      if (e.button !== 0) return
+      drag = { x: e.clientX, y: e.clientY, yaw: l.toYaw, pitch: l.toPitch }
+      el.setPointerCapture(e.pointerId)
+      el.dataset.dragging = ''
+    }
+    const move = (e) => {
+      if (!drag) { if (e.pointerType === 'mouse') hover(e); return }
+      l.toYaw = clamp(drag.yaw - (e.clientX - drag.x) * 0.0045, degToRad(-26), degToRad(38))
+      l.toPitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.003, degToRad(-9), degToRad(20))
+      l.ease = 12
+      invalidate()
+    }
+    const rest = () => {
+      drag = null
+      delete el.dataset.dragging
+      Object.assign(l, { toYaw: 0, toPitch: 0, ease: 1.8 })
+      invalidate()
+    }
+    const leave = () => { if (!drag) rest() }
+    const up = () => { if (drag) rest() }
+    const events = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, pointerleave: leave }
+    Object.entries(events).forEach(([name, fn]) => el.addEventListener(name, fn))
+    return () => Object.entries(events).forEach(([name, fn]) => el.removeEventListener(name, fn))
+  }, [gl, invalidate])
+
+  useFrame((_, dt) => {
     const v = view.current
-    camera.position.set(v.px, v.py, v.pz)
-    camera.lookAt(v.tx, v.ty, v.tz)
+    const l = look.current
+    const step = Math.min(dt, 0.05)
+    l.yaw = damp(l.yaw, l.toYaw, l.ease, step)
+    l.pitch = damp(l.pitch, l.toPitch, l.ease, step)
+    tmp.at.set(v.tx, v.ty, v.tz)
+    tmp.arm.set(v.px, v.py, v.pz).sub(tmp.at)
+    tmp.arm.applyAxisAngle(tmp.up, l.yaw * v.free)
+    tmp.side.crossVectors(tmp.up, tmp.arm).normalize()
+    tmp.arm.applyAxisAngle(tmp.side, -l.pitch * v.free)
+    camera.position.copy(tmp.at).add(tmp.arm)
+    camera.lookAt(tmp.at)
+    if (Math.abs(l.yaw - l.toYaw) + Math.abs(l.pitch - l.toPitch) > 0.0004) invalidate()
   })
   return null
 }
 
-// Follows the pointer by a few degrees and settles back. Fades out as the camera moves in.
-function Tilt({ children }) {
-  const group = useRef(null)
-  const { gl, camera, invalidate } = useThree()
-  const target = useRef(0)
-  useEffect(() => {
-    const el = gl.domElement
-    const move = (e) => {
-      const r = el.getBoundingClientRect()
-      target.current = ((e.clientX - r.left) / r.width - 0.5) * 2 * MathUtils.degToRad(4)
-      invalidate()
-    }
-    const leave = () => { target.current = 0; invalidate() }
-    el.addEventListener('pointermove', move)
-    el.addEventListener('pointerleave', leave)
-    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave) }
-  }, [gl, invalidate])
-  useFrame((_, dt) => {
-    const room = MathUtils.clamp((camera.position.z - 6.5) / 2.5, 0, 1)
-    const goal = target.current * room
-    const now = group.current.rotation.y
-    if (Math.abs(goal - now) < 0.0004) { group.current.rotation.y = goal; return }
-    group.current.rotation.y = room === 0 ? 0 : MathUtils.damp(now, goal, 5, Math.min(dt, 0.05))
-    invalidate()
-  })
-  return <group ref={group}>{children}</group>
+const Aluminium = (props) => <meshStandardMaterial color="#e6e4e2" metalness={0.85} roughness={0.36} {...props} />
+
+function Monitor({ texture, target }) {
+  return (
+    <group>
+      <group {...target}>
+        <RoundedBox args={[4.36, 2.8, 0.1]} radius={0.048} smoothness={6} position={[0, SCREEN.y, -0.565]} castShadow>
+          <Aluminium />
+        </RoundedBox>
+        <RoundedBox args={[4.33, 2.77, 0.02]} radius={0.0099} smoothness={3} position={[0, SCREEN.y, -0.513]}>
+          <meshPhysicalMaterial color="#080706" roughness={0.18} clearcoat={1} clearcoatRoughness={0.06} />
+        </RoundedBox>
+        <mesh position={[0, SCREEN.y, SCREEN.z]}>
+          <planeGeometry args={[SCREEN.w, SCREEN.h]} />
+          <meshBasicMaterial map={texture} toneMapped={false} />
+        </mesh>
+      </group>
+      <RoundedBox args={[1.3, 1.35, 0.055]} radius={0.027} smoothness={4} position={[0, 0.69, -0.86]} rotation={[0.2, 0, 0]} castShadow>
+        <Aluminium />
+      </RoundedBox>
+      <RoundedBox args={[1.3, 0.045, 1.25]} radius={0.022} smoothness={4} position={[0, 0.03, -0.42]} castShadow receiveShadow>
+        <Aluminium roughness={0.4} />
+      </RoundedBox>
+    </group>
+  )
 }
 
-const ROWS = [
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
-  [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5],
-  [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25],
-  [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75],
-  [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25],
-]
-const UNIT = 0.172
-
 function Keyboard() {
-  const mesh = useRef(null)
-  const geometry = useMemo(() => new RoundedBoxGeometry(1, 0.1, 0.145, 3, 0.025), [])
-  useEffect(() => () => geometry.dispose(), [geometry])
-  const keys = useMemo(() => ROWS.flatMap((row, r) => {
-    let x = -7.5
-    return row.map((w) => {
-      const key = { x: (x + w / 2) * UNIT, z: (r - 2) * UNIT, w: w * UNIT - 0.026, dark: w > 1 && w < 6 }
-      x += w
-      return key
-    })
-  }), [])
-  useLayoutEffect(() => {
+  const caps = useRef(null)
+  const labels = useRef(null)
+  const { invalidate } = useThree()
+  const cap = useMemo(() => capGeometry(1, 0.085, 0.156, 0.026, 0.88), [])
+  const legends = useMemo(legendTexture, [])
+  const press = useMemo(() => ({ now: new Float32Array(keyboard.length), over: -1, moving: true }), [])
+  useEffect(() => () => { cap.dispose(); legends.dispose() }, [cap, legends])
+
+  const place = useCallback(() => {
     const o = new Object3D()
-    keys.forEach((k, i) => {
-      o.position.set(k.x, 0.14, k.z)
+    keyboard.forEach((k, i) => {
+      const y = 0.158 - press.now[i] * 0.03
+      o.rotation.set(0, 0, 0)
+      o.position.set(k.x, y, k.z)
       o.scale.set(k.w, 1, 1)
       o.updateMatrix()
-      mesh.current.setMatrixAt(i, o.matrix)
-      mesh.current.setColorAt(i, new Color(k.dark ? '#d9d2cc' : '#ffffff'))
+      caps.current.setMatrixAt(i, o.matrix)
+      o.position.y = y + 0.0435
+      o.rotation.x = -Math.PI / 2
+      o.scale.set(0.115, 0.115, 1)
+      o.updateMatrix()
+      labels.current.setMatrixAt(i, o.matrix)
     })
-    mesh.current.instanceMatrix.needsUpdate = true
-    mesh.current.instanceColor.needsUpdate = true
-  }, [keys])
+    caps.current.instanceMatrix.needsUpdate = true
+    labels.current.instanceMatrix.needsUpdate = true
+  }, [press])
+
+  useLayoutEffect(() => {
+    keyboard.forEach((k, i) => caps.current.setColorAt(i, new Color(k.accent ? ORANGE : '#fbf9f7')))
+    caps.current.instanceColor.needsUpdate = true
+    const cells = new Float32Array(keyboard.flatMap((_, i) => [(i % COLUMNS) / COLUMNS, 1 - (Math.floor(i / COLUMNS) + 1) / LINES]))
+    labels.current.geometry.setAttribute('cell', new InstancedBufferAttribute(cells, 2))
+    place()
+  }, [place])
+
+  // The key under the pointer goes down, the way a finger would press it.
+  useFrame((_, dt) => {
+    if (!press.moving) return
+    let left = 0
+    keyboard.forEach((_, i) => {
+      const to = i === press.over ? 1 : 0
+      press.now[i] = Math.abs(to - press.now[i]) < 0.01 ? to : damp(press.now[i], to, 20, Math.min(dt, 0.05))
+      left += Math.abs(to - press.now[i])
+    })
+    place()
+    press.moving = left > 0
+    if (press.moving) invalidate()
+  })
+  const over = (i) => {
+    if (press.over === i) return
+    press.over = i
+    press.moving = true
+    invalidate()
+  }
+
   return (
-    <group position={[-0.55, 0, 1.45]} rotation={[0.045, 0, 0]}>
-      <RoundedBox args={[2.76, 0.13, 1.04]} radius={0.05} smoothness={4} position={[0, 0.07, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#26201c" roughness={0.6} />
+    <group position={[-0.62, 0.02, 1.62]} rotation={[0.05, 0, 0]}>
+      <RoundedBox args={[2.84, 0.11, 1.05]} radius={0.05} smoothness={5} position={[0, 0.06, 0]} castShadow receiveShadow>
+        <Aluminium color="#dcd9d6" />
       </RoundedBox>
-      <instancedMesh ref={mesh} args={[geometry, undefined, keys.length]} castShadow receiveShadow>
-        <meshStandardMaterial roughness={0.55} />
+      <instancedMesh ref={caps} args={[cap, undefined, keyboard.length]} castShadow receiveShadow onPointerMove={(e) => over(e.instanceId)} onPointerOut={() => over(-1)}>
+        <meshStandardMaterial roughness={0.62} />
+      </instancedMesh>
+      <instancedMesh ref={labels} args={[undefined, undefined, keyboard.length]} raycast={() => null}>
+        <planeGeometry />
+        <meshBasicMaterial
+          map={legends} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-2}
+          onBeforeCompile={(shader) => {
+            shader.vertexShader = `attribute vec2 cell;\n${shader.vertexShader}`.replace(
+              '#include <uv_vertex>',
+              `#include <uv_vertex>\n vMapUv = uv * vec2(${(1 / COLUMNS).toFixed(6)}, ${(1 / LINES).toFixed(6)}) + cell;`,
+            )
+          }}
+        />
       </instancedMesh>
     </group>
   )
 }
 
-function ProjectKey({ index, texture, active, onSelect }) {
+const padCap = capGeometry(0.43, 0.2, 0.43, 0.055, 0.86)
+
+function markTexture(image, color) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 256, height: 256 })
+  const c = canvas.getContext('2d')
+  c.drawImage(image, 0, 0, 256, 256)
+  c.globalCompositeOperation = 'source-in'
+  c.fillStyle = color
+  c.fillRect(0, 0, 256, 256)
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}
+
+function ProjectKey({ position, mark, active, target }) {
   const cap = useRef(null)
+  const material = useRef(null)
   const push = useRef(0)
-  const { invalidate, gl } = useThree()
+  const hovered = useRef(false)
   const first = useRef(true)
+  const { invalidate } = useThree()
+  const icons = useMemo(() => ({ on: markTexture(mark, '#ffffff'), off: markTexture(mark, ORANGE) }), [mark])
+  const colors = useMemo(() => ({ on: new Color(ORANGE), off: new Color('#fffdfb') }), [])
+  useEffect(() => () => { icons.on.dispose(); icons.off.dispose() }, [icons])
   useEffect(() => {
     if (first.current) { first.current = false; return }
     if (active) push.current = 1
     invalidate()
   }, [active, invalidate])
   useFrame((_, dt) => {
-    const goal = 0.2 - (active ? 0.025 : 0) - push.current * 0.06
-    push.current = MathUtils.damp(push.current, 0, 9, Math.min(dt, 0.05))
+    const step = Math.min(dt, 0.05)
+    push.current = damp(push.current, 0, 9, step)
+    const goal = 0.2 + (hovered.current && !active ? 0.035 : 0) - (active ? 0.035 : 0) - push.current * 0.07
     const y = cap.current.position.y
-    cap.current.position.y = Math.abs(goal - y) < 0.0005 ? goal : MathUtils.damp(y, goal, 22, Math.min(dt, 0.05))
-    if (push.current > 0.004 || cap.current.position.y !== goal) invalidate()
+    cap.current.position.y = Math.abs(goal - y) < 0.0005 ? goal : damp(y, goal, 20, step)
+    material.current.color.lerp(active ? colors.on : colors.off, 1 - Math.exp(-14 * step))
+    const settled = push.current < 0.004 && cap.current.position.y === goal && Math.abs(material.current.color.r - (active ? colors.on : colors.off).r) < 0.004
+    if (!settled) invalidate()
   })
-  const cursor = (value) => () => { gl.domElement.style.cursor = value }
+  const hover = (value) => { hovered.current = value; invalidate() }
   return (
-    <group
-      ref={cap}
-      position={[0, 0.2, (index - 1) * 0.34]}
-      onClick={(e) => { e.stopPropagation(); onSelect() }}
-      onPointerOver={cursor('pointer')}
-      onPointerOut={cursor('auto')}
-    >
-      <RoundedBox args={[0.3, 0.17, 0.3]} radius={0.05} smoothness={4} castShadow>
-        <meshStandardMaterial color={active ? '#ff6a13' : '#ffffff'} roughness={0.5} />
-      </RoundedBox>
-      <mesh position={[0, 0.0865, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.19, 0.19]} />
-        <meshBasicMaterial map={texture} transparent toneMapped={false} />
+    <group position={position}>
+      <group
+        ref={cap} position={[0, 0.2, 0]} {...target}
+        onPointerOver={(e) => { hover(true); target.onPointerOver(e) }}
+        onPointerOut={(e) => { hover(false); target.onPointerOut(e) }}
+      >
+        <mesh geometry={padCap} castShadow receiveShadow>
+          <meshStandardMaterial ref={material} color={active ? ORANGE : '#fffdfb'} roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 0.102, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.25, 0.25]} />
+          <meshBasicMaterial map={active ? icons.on : icons.off} transparent toneMapped={false} />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+function Mouse() {
+  return (
+    <group position={[2.5, 0.02, 1.72]} rotation={[0, -0.1, 0]}>
+      <mesh scale={[0.2, 0.17, 0.34]} castShadow>
+        <sphereGeometry args={[1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshPhysicalMaterial color="#fbf9f7" roughness={0.35} clearcoat={0.6} clearcoatRoughness={0.25} />
       </mesh>
     </group>
   )
 }
 
-function Monitor({ texture }) {
-  return (
-    <group>
-      <RoundedBox args={[4.24, 2.74, 0.12]} radius={0.055} smoothness={5} position={[0, SCREEN.y, -0.49]} castShadow>
-        <meshStandardMaterial color="#15110e" roughness={0.42} />
-      </RoundedBox>
-      <mesh position={[0, SCREEN.y, SCREEN.z]}>
-        <planeGeometry args={[SCREEN.w, SCREEN.h]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
-      </mesh>
-      <RoundedBox args={[0.62, 1.3, 0.1]} radius={0.04} smoothness={4} position={[0, 0.72, -0.68]} rotation={[-0.09, 0, 0]} castShadow>
-        <meshStandardMaterial color="#c9c4bf" metalness={0.55} roughness={0.38} />
-      </RoundedBox>
-      <RoundedBox args={[1.7, 0.07, 1.02]} radius={0.034} smoothness={4} position={[0, 0.036, -0.5]} castShadow receiveShadow>
-        <meshStandardMaterial color="#d6d1cc" metalness={0.5} roughness={0.4} />
-      </RoundedBox>
-    </group>
-  )
-}
+const PHOTO = { w: 0.86, h: 1.075 }
 
-const PHOTO = { w: 0.9, h: 1.125 }
-
-function Frame({ texture, crop }) {
+function Frame({ texture, crop, target }) {
   const map = useMemo(() => {
     const t = texture.clone()
     // The photo is square, so show the 4:5 part around the person. A drawing is shown whole.
@@ -204,16 +308,16 @@ function Frame({ texture, crop }) {
   const fit = Math.min(PHOTO.w / width, PHOTO.h / height)
   const size = crop ? [PHOTO.w, PHOTO.h] : [width * fit, height * fit]
   return (
-    <group position={[-2.62, 0.03, 0.5]} rotation={[0, 0.12, 0]}>
-      <group rotation={[-0.2, 0, 0]} position={[0, 0.62, 0]}>
-        <RoundedBox args={[1.02, 1.25, 0.07]} radius={0.03} smoothness={4} castShadow>
-          <meshStandardMaterial color="#1b1410" roughness={0.5} />
+    <group position={[-2.7, 0, 0.5]} rotation={[0, 0.14, 0]} {...target}>
+      <group rotation={[-0.2, 0, 0]} position={[0, 0.665, 0]}>
+        <RoundedBox args={[1.14, 1.36, 0.06]} radius={0.02} smoothness={4} castShadow>
+          <Aluminium color="#c9c5c1" />
         </RoundedBox>
-        <mesh position={[0, 0, 0.0365]}>
-          <planeGeometry args={[PHOTO.w, PHOTO.h]} />
-          <meshBasicMaterial color="#ffffff" toneMapped={false} />
+        <mesh position={[0, 0, 0.031]}>
+          <planeGeometry args={[1.07, 1.29]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.9} />
         </mesh>
-        <mesh position={[0, 0, 0.038]}>
+        <mesh position={[0, 0, 0.033]}>
           <planeGeometry args={size} />
           <meshBasicMaterial map={map} transparent toneMapped={false} />
         </mesh>
@@ -222,21 +326,29 @@ function Frame({ texture, crop }) {
   )
 }
 
-function Mouse() {
+function Room() {
   return (
-    <group position={[2.45, 0.075, 1.5]} rotation={[0, -0.12, 0]} scale={[0.19, 0.13, 0.31]}>
-      <mesh castShadow>
-        <sphereGeometry args={[1, 32, 20]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.45} />
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[60, 24]} />
+        <meshStandardMaterial color="#f7efe9" roughness={0.75} />
       </mesh>
-    </group>
+      <mesh position={[0, 8, -3.4]}>
+        <planeGeometry args={[60, 24]} />
+        <meshStandardMaterial color={ORANGE} roughness={1} />
+      </mesh>
+      <RoundedBox args={[4.7, 0.025, 1.75]} radius={0.012} smoothness={3} position={[0.42, 0.012, 1.66]} receiveShadow>
+        <meshStandardMaterial color="#e6d9cf" roughness={1} />
+      </RoundedBox>
+    </>
   )
 }
 
-function Desk({ wrap, shot, scroll, selected, onSelect, onReady }) {
+function Desk({ wrap, shot, hint, scroll, selected, onSelect, onOpen, onProfile, onHint, onReady }) {
   const portrait = usePortrait()
-  const textures = useTexture([...featured.map((p) => picture(p).src), ...featured.map((p) => p.logo), portrait.src])
   const { invalidate, gl } = useThree()
+  const textures = useTexture([...featured.map((p) => picture(p).src), portrait.src])
+  const marks = useLoader(ImageLoader, featured.map((p) => `/media/marks/${p.slug}.svg`))
   const active = featured.findIndex((p) => p.slug === selected)
   const drawn = useRef(false)
 
@@ -255,33 +367,47 @@ function Desk({ wrap, shot, scroll, selected, onSelect, onReady }) {
     requestAnimationFrame(() => requestAnimationFrame(onReady))
   })
 
+  // `delta` is how far the pointer moved since it went down. A drag is not a click.
+  const target = (text, act) => ({
+    onClick: (e) => { e.stopPropagation(); if (e.delta < 6) act() },
+    onPointerOver: (e) => { e.stopPropagation(); gl.domElement.dataset.target = ''; onHint(text) },
+    onPointerOut: () => { delete gl.domElement.dataset.target; onHint(null) },
+  })
+
   return (
     <>
-      <CameraRig wrap={wrap} shot={shot} scroll={scroll} />
-      <hemisphereLight args={['#ffffff', '#ff9a5c', 1.45]} />
+      <CameraRig wrap={wrap} shot={shot} hint={hint} scroll={scroll} />
+      <Environment resolution={256} frames={1} environmentIntensity={0.5}>
+        <color attach="background" args={['#b5aca6']} />
+        <Lightformer form="rect" intensity={5} position={[-5, 5, 4]} scale={[7, 5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={2.4} position={[6, 3, 2]} scale={[2, 6, 1]} target={[0, 1, 0]} />
+        <Lightformer form="rect" intensity={1.6} position={[0, 7, -2]} scale={[10, 3, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={1.1} position={[0, 1, 8]} scale={[12, 3, 1]} target={[0, 1, 0]} />
+      </Environment>
       <directionalLight
-        position={[-3.5, 7, 5]} intensity={1.75} castShadow
-        shadow-mapSize={[1024, 1024]} shadow-radius={6} shadow-bias={-0.0004} shadow-normalBias={0.03}
+        position={[-4.5, 7.5, 5.5]} intensity={1.7} castShadow
+        shadow-mapSize={[2048, 2048]} shadow-radius={9} shadow-blurSamples={18} shadow-bias={-0.0003} shadow-normalBias={0.02}
         shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-4}
       />
-      <directionalLight position={[5, 3, 3]} intensity={0.45} color="#ffd9c0" />
-      <Tilt>
-        <RoundedBox args={[7.6, 0.2, 4]} radius={0.09} smoothness={5} position={[0, -0.1, 0.45]} receiveShadow>
-          <meshStandardMaterial color="#fff6ef" roughness={0.8} />
+      <pointLight position={[-1.5, 4.2, -1.4]} intensity={14} distance={9} decay={1.8} color="#ffe4d3" />
+      <Room />
+      <ContactShadows frames={1} position={[0, 0.0262, 0.4]} scale={[11, 7]} far={1.1} blur={1.7} resolution={1024} opacity={0.55} color="#5a2a12" />
+      <Monitor texture={textures[active]} target={target(`Open the ${featured[active].name} case study`, onOpen)} />
+      <Keyboard />
+      <group position={[1.58, 0.02, 1.62]}>
+        <RoundedBox args={[1.05, 0.11, 1.05]} radius={0.05} smoothness={5} position={[0, 0.06, 0]} castShadow receiveShadow>
+          <Aluminium color="#dcd9d6" />
         </RoundedBox>
-        <Monitor texture={textures[active]} />
-        <Keyboard />
-        <group position={[1.42, 0, 1.45]} rotation={[0.045, 0, 0]}>
-          <RoundedBox args={[0.46, 0.13, 1.14]} radius={0.05} smoothness={4} position={[0, 0.07, 0]} castShadow receiveShadow>
-            <meshStandardMaterial color="#26201c" roughness={0.6} />
-          </RoundedBox>
-          {featured.map((p, i) => (
-            <ProjectKey key={p.slug} index={i} texture={textures[featured.length + i]} active={i === active} onSelect={() => onSelect(p.slug)} />
-          ))}
-        </group>
-        <Mouse />
-        <Frame texture={textures.at(-1)} crop={portrait === portraits.photo} />
-      </Tilt>
+        {featured.map((p, i) => (
+          <ProjectKey
+            key={p.slug} mark={marks[i]} active={i === active}
+            position={[(i % 2 - 0.5) * 0.48, 0, (Math.floor(i / 2) - 0.5) * 0.48]}
+            target={target(i === active ? `${p.name} is on the screen` : `Show ${p.name}`, () => onSelect(p.slug))}
+          />
+        ))}
+      </group>
+      <Mouse />
+      <Frame texture={textures.at(-1)} crop={portrait === portraits.photo} target={target('Read about me', onProfile)} />
     </>
   )
 }
@@ -290,12 +416,12 @@ export default function DeskScene({ onFail, ...rest }) {
   return (
     <Canvas
       aria-hidden="true"
-      className="!absolute inset-0"
+      className="desk !absolute inset-0"
       style={{ touchAction: 'pan-y' }}
       frameloop="demand"
       dpr={[1, 1.5]}
-      flat
-      shadows="percentage"
+      shadows="variance"
+      gl={{ toneMapping: NeutralToneMapping }}
       camera={{ fov: FOV, near: 0.1, far: 60, position: [REST.px, REST.py, REST.pz] }}
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onFail, { once: true })}
     >

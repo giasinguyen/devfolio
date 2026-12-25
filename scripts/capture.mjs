@@ -1,11 +1,11 @@
 // Redraws the images that are made from the site itself. Run it after changing the desk
 // scene, a featured project image or the hero:
-//   npm run dev -- --port 5199   (in one terminal)
+//   npm run dev                  (in one terminal)
 //   node scripts/capture.mjs     (in another)
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 
-const base = process.env.BASE_URL ?? 'http://localhost:5199'
+const base = process.env.BASE_URL ?? 'http://localhost:5173'
 const browser = await chromium.launch({ channel: 'chrome' })
 
 async function open(width, height, scale = 1) {
@@ -30,16 +30,14 @@ async function save(page, png, file, [width, height] = [], type = 'image/webp') 
 async function posters() {
   const page = await open(1600, 1000)
   await page.addStyleTag({ content: `
-    html, body, #root, main, section, section div { background: transparent !important; }
-    header, footer, section:not(:first-child), h1, p, ul, a, button { visibility: hidden !important; }
+    header, #work, #lab, #experience, #skills, #profile, #contact, footer { display: none !important; }
     [data-stage] { position: fixed !important; inset: 0; z-index: 99; }
-    [data-stage] > img { display: none; }
+    [data-stage] > :not(.desk) { display: none !important; }
   ` })
-  await page.waitForTimeout(500)
-  for (const slug of ['pace', 'codementor', 'chatly']) {
-    await page.evaluate((name) => [...document.querySelectorAll('.key')].find((b) => b.textContent.trim() === name).click(), { pace: 'Pace', codementor: 'CodeMentor', chatly: 'Chatly' }[slug])
-    await page.waitForTimeout(900)
-    await save(page, await page.screenshot({ omitBackground: true }), `public/media/desk-${slug}.webp`)
+  for (const [slug, name] of [['accesstrade', 'ACCESSTRADE'], ['pace', 'Pace'], ['codementor', 'CodeMentor'], ['chatly', 'Chatly']]) {
+    await page.evaluate((label) => [...document.querySelectorAll('.picker .key')].find((b) => b.textContent.trim() === label).click(), name)
+    await page.waitForTimeout(1100)
+    await save(page, await page.screenshot(), `public/media/desk-${slug}.webp`)
   }
 }
 

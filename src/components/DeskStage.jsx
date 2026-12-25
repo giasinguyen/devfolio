@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { bySlug, picture } from '../data/projects'
 
 const DeskScene = lazy(() => import('../scene/DeskScene'))
@@ -15,6 +16,9 @@ export default function DeskStage({ wrap, mode, selected, onSelect }) {
   const [ready, setReady] = useState(false)
   const [idle, setIdle] = useState(false)
   const shot = useRef(null)
+  const hint = useRef(null)
+  const [over, setOver] = useState(null)
+  const navigate = useNavigate()
   const project = bySlug(selected)
 
   // Text, buttons and the still image come first. The 3D code loads once the browser is free.
@@ -38,13 +42,19 @@ export default function DeskStage({ wrap, mode, selected, onSelect }) {
       {mode.live && idle && (
         <SceneBoundary onFail={mode.fail}>
           <Suspense fallback={null}>
-            <DeskScene wrap={wrap} shot={shot} scroll={mode.scroll} selected={selected} onSelect={onSelect} onReady={() => setReady(true)} onFail={mode.fail} />
+            <DeskScene wrap={wrap} shot={shot} scroll={mode.scroll} selected={selected} onSelect={onSelect} hint={hint} onHint={setOver} onOpen={() => navigate(`/work/${selected}`)} onProfile={() => navigate('/#profile')}
+              onReady={() => setReady(true)} onFail={mode.fail} />
           </Suspense>
         </SceneBoundary>
       )}
       {mode.scroll && (
         // The camera ends exactly in front of the screen. This image then takes over at full sharpness.
         <img ref={shot} {...picture(project)} sizes="60vw" alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-0" />
+      )}
+      {mode.live && (
+        <p ref={hint} aria-hidden="true" className={`pointer-events-none absolute left-[clamp(1.25rem,3vw,2rem)] top-5 text-[0.9375rem] font-medium text-white transition-[visibility] ${showScene ? '' : 'invisible'}`}>
+          {over ?? 'Drag to look around. Click a key, the screen or the photo.'}
+        </p>
       )}
       {mode.canAsk && (
         <button type="button" onClick={mode.ask} className="key absolute bottom-3 right-3">Turn on 3D</button>
