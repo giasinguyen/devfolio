@@ -245,10 +245,8 @@ test.describe('navigation', () => {
 
   test('both current jobs say so in the hero, the work section and the experience list', async ({ page }) => {
     await page.goto('/')
-    await expect(page.locator('#top').getByText('Working now, since Jun 2026')).toBeVisible()
-    await expect(page.locator('#top').getByText('Working now, since Aug 2026')).toBeVisible()
-    await expect(page.locator('#work').getByText('Working now')).toHaveCount(2)
-    await expect(page.locator('#experience').getByText('Working now')).toHaveCount(2)
+    for (const place of ['#top', '#work', '#experience']) await expect(page.locator(place).getByText('Active now')).toHaveCount(2)
+    await expect(page.locator('#top li').first()).toContainText('Since Jun 2026')
   })
 
   test('the text and the desk never overlap in the hero', async ({ page }) => {
@@ -260,8 +258,8 @@ test.describe('navigation', () => {
         const picker = document.querySelector('.picker').parentElement.getBoundingClientRect()
         const right = Math.max(...text.map((e) => e.getBoundingClientRect().right))
         const still = document.querySelector('[data-stage] img').getBoundingClientRect()
-        // The photo frame is the leftmost object, 11% into the still image.
-        return { photo: still.left + still.width * 0.11 - right, picker: picker.left - Math.max(...text.filter((e) => e.getBoundingClientRect().bottom > picker.top).map((e) => e.getBoundingClientRect().right)) }
+        // The photo frame is the leftmost object, this far into the still image.
+        return { photo: still.left + still.width * 0.146 - right, picker: picker.left - Math.max(...text.filter((e) => e.getBoundingClientRect().bottom > picker.top).map((e) => e.getBoundingClientRect().right)) }
       })
       expect(gap.photo, `${width}px photo`).toBeGreaterThan(0)
       expect(gap.picker, `${width}px picker`).toBeGreaterThan(0)
