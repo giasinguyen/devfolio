@@ -87,7 +87,7 @@ export default function Lab() {
   const asked = new URLSearchParams(search).get('demo')
   const [tab, setTab] = useState(demos[asked] ? asked : 'accesstrade')
   const tabs = useRef({})
-  // The orange field opens to full width as it arrives.
+  // The tinted field opens to full width as it arrives.
   const ref = useRef(null)
   const calm = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.25'] })
@@ -105,11 +105,11 @@ export default function Lab() {
   }
 
   return (
-    <section ref={ref} id="lab" aria-labelledby="lab-title" className="on-orange relative py-20 text-white lg:py-28">
-      <motion.div aria-hidden="true" className="absolute inset-0 bg-orange" style={calm ? undefined : { clipPath }} />
+    <section ref={ref} id="lab" aria-labelledby="lab-title" className="relative py-20 lg:py-28">
+      <motion.div aria-hidden="true" className="absolute inset-0 bg-tint" style={calm ? undefined : { clipPath }} />
       <div className="wrap relative">
         <h2 id="lab-title" className="h-section"><Words>Engineering Lab</Words></h2>
-        <p className="measure mt-4 text-lg">Four interactive demos of the ideas behind those projects. They run in your browser with made-up data, and they are not copies of the real systems.</p>
+        <p className="measure mt-4 text-lg text-muted">Four interactive demos of the ideas behind those projects. They run in your browser with made-up data, and they are not copies of the real systems.</p>
         <div role="tablist" aria-label="Demos" className="mt-8 flex flex-wrap gap-2" onKeyDown={onKeyDown}>
           {featured.map((p) => (
             <button key={p.slug} ref={(el) => { tabs.current[p.slug] = el }} type="button" role="tab" id={`tab-${p.slug}`} aria-controls={`panel-${p.slug}`} aria-selected={tab === p.slug} tabIndex={tab === p.slug ? 0 : -1} className="key" onClick={() => setTab(p.slug)}>
@@ -119,7 +119,7 @@ export default function Lab() {
           ))}
         </div>
         {featured.map((p) => (
-          <motion.div key={p.slug} animate={tab === p.slug ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }} transition={{ duration: tab === p.slug ? 0.5 : 0, ease: arrive }} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} hidden={tab !== p.slug} className="mt-4 overflow-hidden rounded-2xl bg-white text-ink">
+          <motion.div key={p.slug} animate={tab === p.slug ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }} transition={{ duration: tab === p.slug ? 0.5 : 0, ease: arrive }} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} hidden={tab !== p.slug} className="mt-4 overflow-hidden rounded-2xl border border-line bg-white">
             <Demo slug={p.slug} />
           </motion.div>
         ))}

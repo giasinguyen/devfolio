@@ -78,10 +78,6 @@
   .btn:hover svg, .nudge:hover svg { transform: translateX(4px); }
   .link:hover svg.lucide-arrow-up-right { transform: translate(2px, -2px); }
   .link:hover svg.lucide-arrow-left { transform: translateX(-4px); }
-  .btn-invert { background: #fff; color: var(--color-orange-deep); }
-  .btn-invert:hover:not(:disabled) { background: var(--color-orange-soft); }
-  .link-invert { color: #fff; }
-  .link-invert:hover { color: #fff; }
 
   /* The keycap shape comes from the desk scene. Only the project picker and the Lab controls use it.
      White cap with an orange mark, or orange cap with a white mark. Nothing in between. */
@@ -103,12 +99,6 @@
   .key[aria-pressed="true"]:hover:not(:disabled), .key[aria-selected="true"]:hover, .key-main:hover:not(:disabled) { background: #bf3e00; }
   .key:disabled:not([aria-pressed="true"]) { color: #8a786d; background: #fbf4f0; box-shadow: inset 0 -5px 0 #f5e9e2; border-color: #efdfd6; }
 
-  /* On an orange surface the selected key goes darker than the surface. */
-  .on-orange [role="tablist"] .key, .on-orange [role="group"].picker .key { border-color: transparent; }
-  .on-orange .picker .key[aria-pressed="true"], .on-orange .key[aria-selected="true"] {
-    background: #8f2d00; border-color: #8f2d00; box-shadow: inset 0 -1px 0 #6e2200;
-  }
-
   /* The row fills from the left, like a key travelling down. */
   .skill::before {
     content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-orange-soft);
@@ -126,8 +116,8 @@
   /* A light runs around a job that is current. */
   .live-card { position: relative; }
   .live-card::before {
-    content: ""; position: absolute; inset: -5px; border-radius: 1.125rem; padding: 2px; pointer-events: none;
-    background: conic-gradient(from var(--turn), transparent 0 58%, rgb(255 255 255 / 0.25) 70%, #fff 88%, transparent 92%);
+    content: ""; position: absolute; inset: -2px; border-radius: 0.875rem; padding: 2px; pointer-events: none;
+    background: conic-gradient(from var(--turn), #ffdccb 0 50%, #ff9a6b 74%, var(--color-orange) 92%, #ffdccb 94%);
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     animation: turn 3.6s linear infinite; animation-delay: var(--wait, 0s);
   }

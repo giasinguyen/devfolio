@@ -29,10 +29,10 @@ function Study({ project, next }) {
         </div>
         <p style={{ '--at': '180ms' }} className="rise mt-5 max-w-[34ch] text-[clamp(1.25rem,2.4vw,1.75rem)] font-medium leading-snug tracking-tight">{project.line}</p>
       </header>
-      <figure className="bg-orange text-white">
+      <figure className="bg-tint">
         <div className="wrap py-8 sm:py-14">
           <img {...picture(project)} data-hero-picture={project.slug} sizes="(min-width: 1312px) 1232px, 92vw" alt={project.alt} width="1600" height="1000" fetchPriority="high" className="w-full rounded-2xl" />
-          <figcaption className="mt-3">{project.imageNote}</figcaption>
+          <figcaption className="mt-3 text-[0.9375rem] text-muted">{project.imageNote}</figcaption>
         </div>
       </figure>
 

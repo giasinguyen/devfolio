@@ -55,35 +55,31 @@ const request = [
 ]
 
 // The dot is one request. It visits the three steps in order.
-export function Request({ onOrange = false }) {
+export function Request() {
   const { ref, at, again } = useWalk(request.length)
   const stop = Math.min(Math.max(at, 0), request.length - 1)
-  const line = onOrange ? 'bg-white/35' : 'bg-orange-soft'
-  const dot = onOrange ? 'bg-white' : 'bg-orange'
   // The step in progress lights up. The others stay readable.
-  const look = onOrange
-    ? { now: { backgroundColor: '#ffffff', color: '#ad3700' }, rest: { backgroundColor: '#ad3700', color: '#ffffff' } }
-    : { now: { backgroundColor: '#ffdccb', color: '#1f1510' }, rest: { backgroundColor: '#fff5ef', color: '#1f1510' } }
+  const look = { now: { backgroundColor: '#d44500', color: '#ffffff' }, rest: { backgroundColor: '#ffffff', color: '#1f1510' } }
   return (
     <figure ref={ref} onPointerEnter={again}>
       <div aria-hidden="true" className="relative mb-3 hidden h-4 md:block">
-        <span className={`absolute inset-x-[16.66%] top-1/2 h-0.5 -translate-y-1/2 ${line}`} />
-        <motion.span className={`absolute left-[16.66%] top-1/2 h-0.5 w-[66.68%] origin-left -translate-y-1/2 ${dot}`} initial={{ scaleX: 0 }} animate={{ scaleX: at < 0 ? 0 : stop / 2 }} transition={travel} />
-        {request.map((_, i) => <span key={i} className={`absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full ${at >= i ? dot : line}`} style={{ left: `${16.66 + i * 33.34}%` }} />)}
+        <span className={`absolute inset-x-[16.66%] top-1/2 h-0.5 -translate-y-1/2 bg-orange-soft`} />
+        <motion.span className={`absolute left-[16.66%] top-1/2 h-0.5 w-[66.68%] origin-left -translate-y-1/2 bg-orange`} initial={{ scaleX: 0 }} animate={{ scaleX: at < 0 ? 0 : stop / 2 }} transition={travel} />
+        {request.map((_, i) => <span key={i} className={`absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full ${at >= i ? 'bg-orange' : 'bg-orange-soft'}`} style={{ left: `${16.66 + i * 33.34}%` }} />)}
         <motion.span className="absolute inset-y-0 left-0 w-full" initial={{ x: '0%', opacity: 0 }} animate={{ x: `${stop * 33.34}%`, opacity: at < 0 ? 0 : 1 }} transition={travel}>
-          <span className={`absolute left-[16.66%] top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full ${dot} ${onOrange ? 'ring-4 ring-white/30' : 'ring-4 ring-orange-soft'}`} />
+          <span className={`absolute left-[16.66%] top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange ring-4 ring-orange-soft`} />
         </motion.span>
       </div>
       <ol className="grid gap-3 md:grid-cols-3">
         {request.map(([title, text, otherwise], i) => (
-          <motion.li key={title} className="rounded-xl p-4" initial={false} animate={{ y: at === i ? -8 : 0, ...(at === i ? look.now : look.rest) }} transition={{ duration: 0.4, ease: arrive }}>
+          <motion.li key={title} className="rounded-xl border border-line p-4" initial={false} animate={{ y: at === i ? -8 : 0, ...(at === i ? look.now : look.rest) }} transition={{ duration: 0.4, ease: arrive }}>
             <p className="font-semibold leading-snug">{title}</p>
-            <p className={`mt-1.5 text-[0.9375rem] leading-snug ${onOrange ? '' : 'text-muted'}`}>{text}</p>
-            <p className={`mt-3 border-t pt-2.5 text-sm font-medium ${onOrange ? 'border-current/35' : 'border-orange-soft'}`}>{otherwise}</p>
+            <p className="mt-1.5 text-[0.9375rem] leading-snug">{text}</p>
+            <p className="mt-3 border-t border-current/25 pt-2.5 text-sm font-medium">{otherwise}</p>
           </motion.li>
         ))}
       </ol>
-      <figcaption className={`mt-3 text-[0.9375rem] ${onOrange ? '' : 'text-muted'}`}>How a request is handled, in general terms.</figcaption>
+      <figcaption className="mt-3 text-[0.9375rem] text-muted">How a request is handled, in general terms.</figcaption>
     </figure>
   )
 }
