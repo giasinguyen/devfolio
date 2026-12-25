@@ -8,36 +8,33 @@ import { featured, picture } from '../data/projects'
 import { portraits } from '../data/profile'
 import { usePortrait } from '../components/usePortrait'
 import { capGeometry, COLUMNS, keyboard, legendTexture, LINES } from './keys'
+import { deskLayout, distanceFor, FOV, screenBox } from './layout'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const ORANGE = '#d44500'
-const FOV = 26
 const SCREEN = { w: 4.16, h: 2.6, y: 2.14, z: -0.5 }
-const REST = { px: -4.0, py: 3.95, pz: 11.2, tx: -0.1, ty: 1.4, tz: 0.2 }
-const FRONT = { px: 0, py: 2.45, pz: 9.6, tx: 0, ty: 1.7, tz: 0 }
+const TARGET = new Vector3(-0.1, 1.42, 0.3)
+const ANGLE = new Vector3(-4.0, 2.7, 10.9).normalize()
+const FRONT = new Vector3(0, 0.42, 9.6).normalize()
 const { damp, clamp, degToRad } = MathUtils
 
-// Narrow stages see less from side to side, so the camera steps back.
-const backOff = (aspect) => Math.max(1, 1.2 / aspect)
-
-function CameraRig({ wrap, shot, hint, scroll }) {
+function CameraRig({ wrap, words, shot, hint, scroll, beside }) {
   const { camera, size, gl, invalidate } = useThree()
-  const aspect = size.width / size.height
-  const view = useRef({ ...REST, free: 1 })
+  const { width: w, height: h } = size
+  const view = useRef({ turn: 0, enter: 0, distance: 12, x: 0, y: 0, free: 1 })
   const look = useRef({ yaw: 0, pitch: 0, toYaw: 0, toPitch: 0, ease: 4 })
-  const tmp = useMemo(() => ({ at: new Vector3(), arm: new Vector3(), up: new Vector3(0, 1, 0), side: new Vector3() }), [])
+  const tmp = useMemo(() => ({ at: new Vector3(), arm: new Vector3(), up: new Vector3(0, 1, 0), side: new Vector3(), screen: new Vector3(0, SCREEN.y, SCREEN.z) }), [])
 
-  // Scrolling through the hero moves the camera to the front, then into the screen.
+  // Scrolling through the hero turns the desk to the front and brings it to the middle, then into the screen.
   useLayoutEffect(() => {
     const v = view.current
-    const k = backOff(aspect)
-    Object.assign(v, REST, { px: REST.px * k, py: REST.py * k, pz: REST.pz * k, free: 1 })
+    const rest = deskLayout(w, h, beside)
+    Object.assign(v, { turn: 0, enter: 0, distance: rest.distance, x: rest.x, y: rest.y, free: 1 })
     invalidate()
     if (!scroll) return
-    // Stop where the screen covers the stage, the same rule as object-fit: cover in the page.
-    const visible = Math.min(SCREEN.h, SCREEN.w / aspect)
-    const distance = visible / 2 / Math.tan(degToRad(FOV / 2))
+    const box = screenBox(w, h)
+    Object.assign(shot.current.style, { width: `${box.width}px`, height: `${box.height}px`, marginTop: `${box.y}px` })
     const ctx = gsap.context(() => {
       gsap
         .timeline({
@@ -45,15 +42,16 @@ function CameraRig({ wrap, shot, hint, scroll }) {
           scrollTrigger: { trigger: wrap.current, start: 'top top+=64', end: 'bottom bottom', scrub: 0.35 },
           onUpdate: invalidate,
         })
-        .to(v, { ...FRONT, py: FRONT.py * k, pz: FRONT.pz * k, duration: 0.45, ease: 'power1.inOut' })
-        .to(v, { free: 0, duration: 0.45 }, 0)
-        .to(hint.current, { opacity: 0, duration: 0.15 }, 0.1)
-        .to(v, { px: 0, py: SCREEN.y, pz: SCREEN.z + distance, tx: 0, ty: SCREEN.y, tz: SCREEN.z, duration: 0.43, ease: 'power1.inOut' }, 0.45)
-        .to(shot.current, { opacity: 1, duration: 0.1 })
+        .to(v, { turn: 1, free: 0, duration: 0.6, ease: 'power1.inOut' }, 0)
+        .to(v, { x: 0, y: box.y, duration: 0.7, ease: 'power2.inOut' }, 0.08)
+        .to(words.current, { autoAlpha: 0, x: -70, duration: 0.34, ease: 'power1.in' }, 0.06)
+        .to(hint.current, { opacity: 0, duration: 0.15 }, 0.05)
+        .to(v, { enter: 1, distance: distanceFor(SCREEN.h, box, h), duration: 0.72, ease: 'power1.inOut' }, 0.14)
+        .to(shot.current, { opacity: 1, duration: 0.09 }, 0.87)
         .to({}, { duration: 0.04 }) // hold, so the handover is complete before the hero scrolls away
     })
     return () => ctx.revert()
-  }, [aspect, scroll, wrap, shot, hint, invalidate])
+  }, [w, h, beside, scroll, wrap, words, shot, hint, invalidate])
 
   // Moving the mouse leans the view a little. Dragging turns it further, and letting go brings it back.
   useEffect(() => {
@@ -100,13 +98,17 @@ function CameraRig({ wrap, shot, hint, scroll }) {
     const step = Math.min(dt, 0.05)
     l.yaw = damp(l.yaw, l.toYaw, l.ease, step)
     l.pitch = damp(l.pitch, l.toPitch, l.ease, step)
-    tmp.at.set(v.tx, v.ty, v.tz)
-    tmp.arm.set(v.px, v.py, v.pz).sub(tmp.at)
+    tmp.at.lerpVectors(TARGET, tmp.screen, v.enter)
+    tmp.arm.lerpVectors(ANGLE, FRONT, v.turn)
+    tmp.arm.y *= 1 - v.enter
+    tmp.arm.normalize().multiplyScalar(v.distance)
     tmp.arm.applyAxisAngle(tmp.up, l.yaw * v.free)
     tmp.side.crossVectors(tmp.up, tmp.arm).normalize()
     tmp.arm.applyAxisAngle(tmp.side, -l.pitch * v.free)
     camera.position.copy(tmp.at).add(tmp.arm)
     camera.lookAt(tmp.at)
+    // Slides the picture on the page without changing the perspective.
+    camera.setViewOffset(w, h, -v.x, -v.y, w, h)
     if (Math.abs(l.yaw - l.toYaw) + Math.abs(l.pitch - l.toPitch) > 0.0004) invalidate()
   })
   return null
@@ -391,25 +393,42 @@ function Frame({ texture, crop, target }) {
   )
 }
 
-function Room() {
+function lightPool() {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 256, height: 256 })
+  const c = canvas.getContext('2d')
+  const g = c.createRadialGradient(128, 128, 0, 128, 128, 128)
+  g.addColorStop(0, 'rgba(255,146,92,0.62)')
+  g.addColorStop(0.45, 'rgba(255,120,62,0.3)')
+  g.addColorStop(1, 'rgba(255,110,50,0)')
+  c.fillStyle = g
+  c.fillRect(0, 0, 256, 256)
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  return texture
+}
+
+// The page itself is the backdrop. The floor is only light and shadow, so the set has no edges.
+function Floor() {
+  const pool = useMemo(lightPool, [])
+  useEffect(() => () => pool.dispose(), [pool])
   return (
     <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.004, 0.6]} renderOrder={-1}>
+        <planeGeometry args={[11, 8]} />
+        <meshBasicMaterial map={pool} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[60, 24]} />
-        <meshStandardMaterial color="#f7efe9" roughness={0.75} />
+        <planeGeometry args={[40, 24]} />
+        <shadowMaterial color="#6a1d00" opacity={0.42} depthWrite={false} />
       </mesh>
-      <mesh position={[0, 8, -3.4]}>
-        <planeGeometry args={[60, 24]} />
-        <meshStandardMaterial color={ORANGE} roughness={1} />
-      </mesh>
-      <RoundedBox args={[4.7, 0.025, 1.75]} radius={0.012} smoothness={3} position={[0.42, 0.012, 1.66]} receiveShadow>
-        <meshStandardMaterial color="#e6d9cf" roughness={1} />
+      <RoundedBox args={[4.75, 0.025, 1.75]} radius={0.012} smoothness={3} position={[0.42, 0.012, 1.66]} receiveShadow>
+        <meshStandardMaterial color="#a83400" roughness={1} />
       </RoundedBox>
     </>
   )
 }
 
-function Desk({ wrap, shot, hint, scroll, selected, onSelect, onOpen, onProfile, onHint, onReady }) {
+function Desk({ wrap, words, shot, hint, scroll, beside, selected, onSelect, onOpen, onProfile, onHint, onReady }) {
   const portrait = usePortrait()
   const { invalidate, gl } = useThree()
   const textures = useTexture([...featured.map((p) => picture(p).src), portrait.src])
@@ -457,12 +476,13 @@ function Desk({ wrap, shot, hint, scroll, selected, onSelect, onOpen, onProfile,
 
   return (
     <>
-      <CameraRig wrap={wrap} shot={shot} hint={hint} scroll={scroll} />
+      <CameraRig wrap={wrap} words={words} shot={shot} hint={hint} scroll={scroll} beside={beside} />
       <Environment resolution={256} frames={1} environmentIntensity={0.5}>
         <color attach="background" args={['#b5aca6']} />
         <Lightformer form="rect" intensity={5} position={[-5, 5, 4]} scale={[7, 5, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={2.4} position={[6, 3, 2]} scale={[2, 6, 1]} target={[0, 1, 0]} />
         <Lightformer form="rect" intensity={1.6} position={[0, 7, -2]} scale={[10, 3, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={0.8} color="#ff6a2b" position={[0, -4, 1]} scale={[16, 12, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.1} position={[0, 1, 8]} scale={[12, 3, 1]} target={[0, 1, 0]} />
       </Environment>
       <directionalLight
@@ -470,9 +490,8 @@ function Desk({ wrap, shot, hint, scroll, selected, onSelect, onOpen, onProfile,
         shadow-mapSize={[2048, 2048]} shadow-radius={9} shadow-blurSamples={18} shadow-bias={-0.0003} shadow-normalBias={0.02}
         shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-4}
       />
-      <pointLight position={[-1.5, 4.2, -1.4]} intensity={14} distance={9} decay={1.8} color="#ffe4d3" />
-      <Room />
-      <ContactShadows frames={1} position={[0, 0.0262, 0.4]} scale={[11, 7]} far={1.1} blur={1.7} resolution={1024} opacity={0.55} color="#5a2a12" />
+      <Floor />
+      <ContactShadows frames={1} position={[0, 0.0262, 0.4]} scale={[11, 7]} far={1.1} blur={1.7} resolution={1024} opacity={0.6} color="#5a1800" />
       <Monitor texture={textures[active]} target={target(`Open the ${featured[active].name} case study`, onOpen)} />
       <Keyboard ripple={ripple} />
       <group position={[1.58, 0.02, 1.62]}>
@@ -503,7 +522,7 @@ export default function DeskScene({ onFail, ...rest }) {
       dpr={[1, 1.5]}
       shadows="variance"
       gl={{ toneMapping: NeutralToneMapping }}
-      camera={{ fov: FOV, near: 0.1, far: 60, position: [REST.px, REST.py, REST.pz] }}
+      camera={{ fov: FOV, near: 0.1, far: 60, position: [-4, 4.2, 11] }}
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onFail, { once: true })}
     >
       <Desk {...rest} />
