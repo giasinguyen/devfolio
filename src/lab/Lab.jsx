@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowRight, Check } from '../components/icons'
+import { featured } from '../data/projects'
+import { useDemo } from './useDemo'
+import { paceDemo } from './pace'
+import { codementorDemo } from './codementor'
+import { chatlyDemo } from './chatly'
+import PaceDemo from './PaceDemo'
+import CodeMentorDemo from './CodeMentorDemo'
+import ChatlyDemo from './ChatlyDemo'
+
+const demos = {
+  pace: {
+    title: 'Booking',
+    logic: paceDemo,
+    View: PaceDemo,
+    shows: 'The coach works on the list the client sent. If a session has gone, the request goes back to the client instead of being quietly changed.',
+  },
+  codementor: {
+    title: 'Access',
+    logic: codementorDemo,
+    View: CodeMentorDemo,
+    shows: 'The person’s rights and the assistant’s rights are separate, and both have to allow the request. The policy is an example written for this page.',
+  },
+  chatly: {
+    title: 'Message journey',
+    logic: chatlyDemo,
+    View: ChatlyDemo,
+    shows: 'The server decides what each phone shows. “Read” appears only after the reader opens the chat. There is no real network here, so there are no real timings.',
+  },
+}
+
+function Demo({ slug }) {
+  const { logic, View, shows } = demos[slug]
+  const demo = useDemo(logic)
+  const project = featured.find((p) => p.slug === slug)
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="p-5 sm:p-8"><View demo={demo} /></div>
+      <aside className="flex flex-col gap-6 border-t border-line p-5 sm:p-8 lg:border-l lg:border-t-0" aria-label="Demo controls">
+        <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
+          <button type="button" className="key key-main lg:col-span-2" onClick={demo.step} disabled={!demo.canStep || demo.playing}>Step</button>
+          <button type="button" className="key" onClick={demo.replay} disabled={!demo.canReplay || demo.playing}>Replay</button>
+          <button type="button" className="key" onClick={demo.reset} disabled={!demo.canReplay}>Reset</button>
+        </div>
+        <div>
+          <h4 className="font-semibold">So far</h4>
+          {demo.log.length ? (
+            <ol className="mt-2 max-h-64 space-y-1.5 overflow-y-auto text-[0.9375rem]" data-testid="log">
+              {demo.log.map((entry, i) => (
+                <li key={i} className={`grid grid-cols-[1.25rem_1fr] gap-2 ${entry.done ? '' : 'text-muted'}`}>
+                  <span className="mt-0.5">{entry.done && <Check size={17} aria-hidden="true" />}</span>
+                  {entry.text}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-1 text-[0.9375rem] text-muted">Nothing has happened yet.</p>
+          )}
+        </div>
+        <div className="mt-auto border-t border-line pt-5">
+          <h4 className="font-semibold">What this demonstrates</h4>
+          <p className="mt-1 text-[0.9375rem] text-muted">{shows}</p>
+          <Link to={`/work/${slug}`} className="link mt-2 inline-flex min-h-11 items-center gap-1.5">{project.name} case study <ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+      </aside>
+    </div>
+  )
+}
+
+export default function Lab() {
+  const { search, key } = useLocation()
+  const asked = new URLSearchParams(search).get('demo')
+  const [tab, setTab] = useState(demos[asked] ? asked : 'pace')
+  const tabs = useRef({})
+  useEffect(() => { if (demos[asked]) setTab(asked) }, [asked, key])
+
+  const onKeyDown = (e) => {
+    const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+    if (!move) return
+    e.preventDefault()
+    const order = featured.map((p) => p.slug)
+    const to = order[(order.indexOf(tab) + move + order.length) % order.length]
+    setTab(to)
+    tabs.current[to].focus()
+  }
+
+  return (
+    <section id="lab" aria-labelledby="lab-title" className="bg-orange py-20 lg:py-28">
+      <div className="wrap">
+        <h2 id="lab-title" className="h-section">Engineering Lab</h2>
+        <p className="measure mt-4 text-lg">Three interactive demos of the ideas behind those projects. They run in your browser with made-up data, and they are not copies of the real systems.</p>
+        <div role="tablist" aria-label="Demos" className="mt-8 flex flex-wrap gap-2" onKeyDown={onKeyDown}>
+          {featured.map((p) => (
+            <button key={p.slug} ref={(el) => { tabs.current[p.slug] = el }} type="button" role="tab" id={`tab-${p.slug}`} aria-controls={`panel-${p.slug}`} aria-selected={tab === p.slug} tabIndex={tab === p.slug ? 0 : -1} className="key key-tab" onClick={() => setTab(p.slug)}>
+              <img src={p.logo} alt="" width="26" height="26" className="rounded-md bg-white p-0.5" />
+              {p.name}: {demos[p.slug].title}
+            </button>
+          ))}
+        </div>
+        {featured.map((p) => (
+          <div key={p.slug} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} hidden={tab !== p.slug} className="mt-4 overflow-hidden rounded-2xl bg-white">
+            <Demo slug={p.slug} />
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}

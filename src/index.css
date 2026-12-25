@@ -82,6 +82,8 @@
   .key[aria-pressed="true"], .key[aria-selected="true"] {
     background: var(--color-orange); border-color: var(--color-orange); box-shadow: inset 0 -1px 0 #d94f00;
   }
+  /* On the orange Lab background the selected tab turns dark instead. */
+  .key-tab[aria-selected="true"] { background: var(--color-ink); border-color: var(--color-ink); color: #fff; box-shadow: none; }
   .key-main { background: var(--color-ink); color: #fff; border-color: var(--color-ink); box-shadow: inset 0 -5px 0 #000; }
   .key-main:hover:not(:disabled) { background: #3a2c23; }
   .key:disabled { color: #87776c; background: #f8f1ec; box-shadow: inset 0 -5px 0 #f1e7e0; border-color: #e6d8cd; }

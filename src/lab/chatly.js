@@ -20,13 +20,13 @@ function reduce(state, action) {
       return add(state, { status: 'sent', onServer: true }, { from: 'Server', to: 'Server', name: 'save message', note: 'Saved before anyone is told.' })
     case 'broadcast':
       if (!state.onServer || state.inbox) return state
-      return add(state, { inbox: true }, { from: 'Server', to: 'Both', name: '/topic/conversation' })
+      return add(state, { inbox: true }, { from: 'Server', to: 'Both', name: '/topic/conversation.{id}' })
     case 'open': {
       if (!state.inbox || state.opened) return state
       const seen = { from: 'Bình', to: 'Server', name: '/app/chat.seen' }
       if (!state.receipts)
         return add(state, { opened: true }, { ...seen, note: 'Read receipts are off, so An is not told.' })
-      return add(state, { opened: true, status: 'read' }, seen, { from: 'Server', to: 'An', name: '/topic/conversation .read' })
+      return add(state, { opened: true, status: 'read' }, seen, { from: 'Server', to: 'An', name: '/topic/conversation.{id}.read' })
     }
     default:
       return state

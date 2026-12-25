@@ -1,5 +1,6 @@
 import Hero from '../components/Hero'
 import SelectedWork from '../components/SelectedWork'
+import Lab from '../lab/Lab'
 import { usePageMeta } from '../components/usePageMeta'
 import { profile } from '../data/profile'
 
@@ -9,6 +10,7 @@ export default function Home() {
     <>
       <Hero />
       <SelectedWork />
+      <Lab />
     </>
   )
 }
