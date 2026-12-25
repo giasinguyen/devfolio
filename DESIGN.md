@@ -1,20 +1,23 @@
 # Design
 
-Orange and white, one desk, and three keys that lead to the work.
+Orange and white, one desk, and four keys that lead to the work.
 
 ## Colour
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `orange` | `#ff6a13` | Hero stage, Lab background, main buttons, selected state |
-| `orange-soft` | `#ffd9c0` | Frames around app screens, disabled button |
-| `orange-deep` | `#b93d08` | Links on white |
-| `tint` | `#fff4ec` | Quiet section background |
-| `ink` | `#1b1410` | Text, and the dark bar under the desk |
-| `muted` | `#5f534b` | Secondary text |
-| `line` | `#ecdcd0` | Dividers |
+| `orange` | `#d44500` | Every orange surface, main buttons, selected state |
+| `orange-deep` | `#ad3700` | Links on white, panels inside an orange surface |
+| `orange-soft` | `#ffdccb` | Dividers and quiet frames |
+| `tint` | `#fff5ef` | Quiet section background |
+| `ink` | `#1f1510` | Text on white |
+| `muted` | `#64554c` | Secondary text on white |
 
-Text on `orange` is always `ink`. White on this orange does not reach 3:1.
+Text on orange is always white. `#d44500` is the brightest orange where small white text still reaches 4.5:1, so do not lighten it.
+
+## Order
+
+ACCESSTRADE Global is the main job. It comes first in the hero, takes two thirds of the first row in Selected work, opens the Lab and leads Experience. Pace runs beside it, smaller.
 
 ## Type
 
@@ -22,7 +25,11 @@ Geist for everything, self-hosted, with the Vietnamese subset. Geist Mono only f
 
 ## The keycap
 
-The rounded key with a thick lower edge comes from the desk scene. It is used for the project picker and the Lab controls, and nowhere else. Ordinary actions use the flat orange button or an underlined link.
+The key with a thick lower edge comes from the desk scene. It is used for the project picker and the Lab controls, and nowhere else. A key is a white cap with an orange mark, or an orange cap with a white mark. The marks in `public/media/marks` are the real logos traced into one colour, so a row of keys never mixes brand colours. Full-colour logos stay beside headings.
+
+## The desk
+
+Aluminium, matte plastic and a felt mat, lit by soft panels defined in the scene. Shadows are soft and there are no outside model files. Moving the mouse leans the view, dragging turns it, and it settles back when released. A drag never counts as a click. The key under the pointer goes down.
 
 ## Motion
 

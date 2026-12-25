@@ -8,9 +8,9 @@ Portfolio of **Nguyễn Trần Gia Sĩ**, Software Developer in Ho Chi Minh City
 
 ## What is inside
 
-- **3D desk** built in code with Three.js. Its three keys choose a project, and scrolling moves the camera into the screen.
-- **Case studies** for Pace, CodeMentor (graduation project) and Chatly, each with its own address under `/work`.
-- **Engineering Lab** with three simulations: booking, access checks and the path of a message. They run in the browser on made-up data.
+- **3D desk** built in code with Three.js. Drag to look around, press a key to choose a project, and scroll to move into the screen.
+- **Case studies** for ACCESSTRADE Global, Pace, CodeMentor (graduation project) and Chatly, each with its own address under `/work`.
+- **Engineering Lab** with four simulations: a request that meets a failure, booking, access checks and the path of a message. They run in the browser on made-up data.
 - **Skills** that filter the list of projects using them.
 
 ## Run it
@@ -59,7 +59,7 @@ The Photo / Chibi switch appears by itself, and the frame on the 3D desk follows
 
 ### Redraw generated images
 
-After changing the desk or a featured image, start `npm run dev -- --port 5199` and run `node scripts/capture.mjs`. It redraws the still images of the desk, the picture of this site and the share image.
+After changing the desk or a featured image, start `npm run dev` and run `node scripts/capture.mjs`. It redraws the still images of the desk, the picture of this site and the share image.
 
 ## Structure
 

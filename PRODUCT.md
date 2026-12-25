@@ -10,7 +10,7 @@ Show who Nguyễn Trần Gia Sĩ is, what he has worked on, and how he thinks ab
 
 ## Positioning
 
-Software Developer, fresher / junior level. Java and Spring Boot are the strongest skills. Works at Pace Training and ACCESSTRADE Global while finishing a Software Engineering degree at IUH. CodeMentor is his graduation project.
+Software Developer, fresher / junior level. Java and Spring Boot are the strongest skills. The main job is at ACCESSTRADE Global and leads the page. Pace Training runs beside it with less weight. He is also finishing a Software Engineering degree at IUH. CodeMentor is his graduation project.
 
 ## Principles
 

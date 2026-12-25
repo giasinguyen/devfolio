@@ -6,7 +6,8 @@ Bản này thay cho prompt gốc ngày 25/12/2026. Chỗ nào khác prompt gốc
 
 | Prompt gốc | Bản sửa | Lý do |
 | --- | --- | --- |
-| Nền trắng đen, không lấy cam làm màu chủ đạo | Cam và trắng là màu chính | Yêu cầu mới |
+| Nền trắng đen, không lấy cam làm màu chủ đạo | Cam và trắng là màu chính, chữ trên nền cam luôn trắng, dùng một tông cam duy nhất | Yêu cầu mới |
+| Pace là dự án đầu tiên | ACCESSTRADE Global dẫn đầu ở mọi phần, Pace đi song song và nhẹ hơn | ACCESSTRADE là việc chính |
 | Nav và hero có Résumé, một file CV dùng chung | Bỏ file CV và mọi link CV; thay bằng Experience và LinkedIn | CV đã cũ |
 | Chỉ kể Pace như một dự án | Experience có hai công ty: ACCESSTRADE Global (từ 06/2026) và Pace Training (từ 08/2026) | Đang làm song song |
 | CodeMentor không ghi rõ bối cảnh | Ghi là đồ án tốt nghiệp, nhóm hai người | Không phải công ty |
@@ -20,10 +21,10 @@ Bản này thay cho prompt gốc ngày 25/12/2026. Chỗ nào khác prompt gốc
 
 ## Bố cục
 
-1. **Hero**: tên, chức danh, hai công ty đang làm, bàn làm việc 3D trên nền cam, ba phím chọn dự án.
-2. **Selected work**: Pace, CodeMentor, Chatly, mỗi dự án một cách trình bày và một trang case study riêng.
-3. **Lab**: ba mô phỏng chạy cục bộ, có Step, Replay, Reset.
-4. **Experience**: Pace Training, ACCESSTRADE Global, IUH.
+1. **Hero**: tên, chức danh, hai công ty đang làm, bàn làm việc 3D trên nền cam, bốn phím chọn dự án.
+2. **Selected work**: ACCESSTRADE cùng hàng với Pace, rồi CodeMentor, Chatly, mỗi dự án một cách trình bày và một trang case study riêng.
+3. **Lab**: bốn mô phỏng chạy cục bộ, có Step, Replay, Reset.
+4. **Experience**: ACCESSTRADE Global, Pace Training, IUH.
 5. **Skills and projects**: bảng công nghệ lọc trực tiếp danh sách toàn bộ dự án.
 6. **Profile** và **Contact**.
 
@@ -31,6 +32,7 @@ Bản này thay cho prompt gốc ngày 25/12/2026. Chỗ nào khác prompt gốc
 
 | Dự án | Nguồn |
 | --- | --- |
+| ACCESSTRADE | Trang chủ công khai accesstrade.global |
 | Pace (Active Fox, Ikizen Grand, Pace Training) | Trang App Store công khai và pace.training |
 | CodeMentor | Ảnh chụp màn hình trên codementor.cloud |
 | Chatly, NatureGrain, HuongBien | Ảnh trong repo công khai của dự án |
