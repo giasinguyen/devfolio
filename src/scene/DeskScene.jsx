@@ -7,6 +7,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { featured, picture } from '../data/projects'
 import { usePortrait } from '../components/usePortrait'
+import { portraits } from '../data/profile'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -185,16 +186,23 @@ function Monitor({ texture }) {
   )
 }
 
-function Frame({ texture }) {
+const PHOTO = { w: 0.9, h: 1.125 }
+
+function Frame({ texture, crop }) {
   const map = useMemo(() => {
     const t = texture.clone()
-    // The photo is square. Show the 4:5 part around the person.
-    t.repeat.set(0.44, 0.55)
-    t.offset.set(0.345, 0.1)
+    // The photo is square, so show the 4:5 part around the person. A drawing is shown whole.
+    if (crop) {
+      t.repeat.set(0.44, 0.55)
+      t.offset.set(0.345, 0.1)
+    }
     t.needsUpdate = true
     return t
-  }, [texture])
+  }, [texture, crop])
   useEffect(() => () => map.dispose(), [map])
+  const { width, height } = texture.image
+  const fit = Math.min(PHOTO.w / width, PHOTO.h / height)
+  const size = crop ? [PHOTO.w, PHOTO.h] : [width * fit, height * fit]
   return (
     <group position={[-2.62, 0.03, 0.5]} rotation={[0, 0.12, 0]}>
       <group rotation={[-0.2, 0, 0]} position={[0, 0.62, 0]}>
@@ -202,8 +210,12 @@ function Frame({ texture }) {
           <meshStandardMaterial color="#1b1410" roughness={0.5} />
         </RoundedBox>
         <mesh position={[0, 0, 0.0365]}>
-          <planeGeometry args={[0.9, 1.125]} />
-          <meshBasicMaterial map={map} toneMapped={false} />
+          <planeGeometry args={[PHOTO.w, PHOTO.h]} />
+          <meshBasicMaterial color="#ffffff" toneMapped={false} />
+        </mesh>
+        <mesh position={[0, 0, 0.038]}>
+          <planeGeometry args={size} />
+          <meshBasicMaterial map={map} transparent toneMapped={false} />
         </mesh>
       </group>
     </group>
@@ -268,7 +280,7 @@ function Desk({ wrap, shot, scroll, selected, onSelect, onReady }) {
           ))}
         </group>
         <Mouse />
-        <Frame texture={textures.at(-1)} />
+        <Frame texture={textures.at(-1)} crop={portrait === portraits.photo} />
       </Tilt>
     </>
   )
