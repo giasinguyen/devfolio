@@ -34,5 +34,10 @@ dist-ssr
 *.sw?
 
 .vercel
-package-lock.json
-node_modules/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Impeccable working files
+.impeccable/
