@@ -82,7 +82,7 @@ test.describe('3D desk', () => {
     })
     await page.goto('/')
     await expect(page.locator('[data-stage]')).toHaveAttribute('data-stage', 'webgl', { timeout: 20_000 })
-    await page.waitForTimeout(1200)
+    await page.waitForTimeout(3200)
     const before = await page.evaluate(() => window.frames3d)
     expect(before).toBeGreaterThan(0)
     await page.waitForTimeout(1000)
@@ -114,6 +114,55 @@ test.describe('3D desk', () => {
     await expect(page.locator('[data-stage]')).toHaveAttribute('data-stage', 'still')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     problems = problems.filter((p) => !/Failed to|DeskScene|ERR_FAILED/i.test(p))
+  })
+})
+
+test.describe('motion', () => {
+  // Everything that animates in must end fully shown. A heading that never arrives still counts as "visible" to other checks.
+  for (const [path, width] of [['/', 1440], ['/', 390], ['/work/accesstrade', 1440], ['/work/pace', 390]]) {
+    test(`nothing stays hidden after scrolling ${path} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(path)
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 450) {
+          scrollTo({ top: y, behavior: 'instant' })
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 70))))
+        }
+      })
+      await page.waitForTimeout(4200)
+      const stuck = await page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, main figure, main dd, main img')].filter((el) => {
+        if (!el.offsetParent || el.closest('[aria-hidden="true"], [hidden], [data-stage]')) return false
+        const words = [...el.querySelectorAll('.word-mask > *')]
+        if (words.some((w) => Math.abs(w.getBoundingClientRect().top - w.parentElement.getBoundingClientRect().top) > 40)) return true
+        for (let n = el; n && n.id !== 'main'; n = n.parentElement) {
+          const s = getComputedStyle(n)
+          if (Number(s.opacity) < 0.5 || (s.clipPath.startsWith('inset') && /inset\((?!0(%|px)?[ )])/.test(s.clipPath))) return true
+        }
+        return false
+      }).map((el) => `${el.tagName} ${el.textContent.slice(0, 40)}`))
+      expect(stuck).toEqual([])
+    })
+  }
+
+  test('a project picture travels to its page, and reduced motion opens the page directly', async ({ page, browser }) => {
+    const spy = () => {
+      window.moves = 0
+      const start = document.startViewTransition?.bind(document)
+      if (start) document.startViewTransition = (fn) => { window.moves++; return start(fn) }
+    }
+    await page.addInitScript(spy)
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Read case study about CodeMentor' }).click()
+    await expect(page).toHaveURL(/\/work\/codementor$/)
+    expect(await page.evaluate(() => window.moves)).toBe(1)
+
+    const calm = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage()
+    await calm.addInitScript(spy)
+    await calm.goto('http://localhost:4173/')
+    await calm.getByRole('link', { name: 'Read case study about CodeMentor' }).click()
+    await expect(calm).toHaveURL(/\/work\/codementor$/)
+    expect(await calm.evaluate(() => window.moves)).toBe(0)
+    await calm.context().close()
   })
 })
 
