@@ -2,76 +2,45 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, shrink-to-fit=no" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="format-detection" content="telephone=no" />
-    
-    <!-- PWA Manifest -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nguyễn Trần Gia Sĩ — Software Developer</title>
+    <meta name="description" content="Nguyễn Trần Gia Sĩ is a software developer in Ho Chi Minh City who builds web and mobile applications with Java, Spring Boot and React." />
+    <meta name="author" content="Nguyễn Trần Gia Sĩ" />
+    <meta name="theme-color" content="#ff6a13" />
+    <link rel="canonical" href="https://nguyentrangiasi.id.vn/" />
+    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#1e293b" />
 
-    <!-- Primary Meta Tags -->
-    <title>GiaSi Portfolio - Full Stack Developer | React, Java, Spring Boot</title>
-    <meta name="title" content="GiaSi Portfolio - Full Stack Developer | React, Java, Spring Boot" />
-    <meta name="description" content="Professional Full Stack Developer specializing in Java, Spring Boot, React, and modern web technologies. Explore my projects, skills, and experience in building scalable web applications." />
-    <meta name="keywords" content="portfolio, full stack developer, java developer, react developer, spring boot, javascript, web development, software engineer, frontend, backend, full stack" />
-    <meta name="author" content="Nguyen Tran Gia Si" />
-    <meta name="robots" content="index, follow" />
-    <meta name="language" content="English" />
-
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://nguyentrangiasi.id.vn/" />
-    <meta property="og:title" content="GiaSi Portfolio - Full Stack Developer" />
-    <meta property="og:description" content="Professional Full Stack Developer specializing in Java, Spring Boot, React, and modern web technologies." />
-    <meta property="og:image" content="https://nguyentrangiasi.id.vn/logo.png" />
-    <meta property="og:site_name" content="GiaSi Portfolio" />
+    <meta property="og:site_name" content="Nguyễn Trần Gia Sĩ" />
+    <meta property="og:title" content="Nguyễn Trần Gia Sĩ — Software Developer" />
+    <meta property="og:description" content="Booking at Pace, a graduation project called CodeMentor, and a chat app. See the projects and try the demos." />
+    <meta property="og:image" content="https://nguyentrangiasi.id.vn/media/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://nguyentrangiasi.id.vn/" />
-    <meta property="twitter:title" content="GiaSi Portfolio - Full Stack Developer" />
-    <meta property="twitter:description" content="Professional Full Stack Developer specializing in Java, Spring Boot, React, and modern web technologies." />
-    <meta property="twitter:image" content="https://nguyentrangiasi.id.vn/logo.png" />
-
-    <!-- Additional SEO -->
-    <meta name="theme-color" content="#0ea5e9" />
-    <meta name="msapplication-TileColor" content="#0ea5e9" />
-    <link rel="canonical" href="https://nguyentrangiasi.id.vn/" />
-
-    <!-- Preconnect to external domains -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    
-    <!-- Critical CSS inlining for faster mobile load -->
-    <style>
-      /* Critical above-the-fold CSS */
-      #root { min-height: 100vh; background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); }
-      .preloader { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 9999; }
-      .spinner { width: 2rem; height: 2rem; border: 2px solid #374151; border-top: 2px solid #60a5fa; border-radius: 50%; animation: spin 1s linear infinite; }
-      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Nguyễn Trần Gia Sĩ",
+        "jobTitle": "Software Developer",
+        "url": "https://nguyentrangiasi.id.vn/",
+        "email": "mailto:giasinguyentran@gmail.com",
+        "sameAs": ["https://github.com/giasinguyen", "https://linkedin.com/in/giasinguyen"],
+        "worksFor": [
+          { "@type": "Organization", "name": "Pace Training", "url": "https://pace.training" },
+          { "@type": "Organization", "name": "ACCESSTRADE Global", "url": "https://accesstrade.global" }
+        ],
+        "affiliation": { "@type": "CollegeOrUniversity", "name": "Industrial University of Ho Chi Minh City" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    
-    <!-- Service Worker Registration -->
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-            .catch(() => {
-              // Fail silently if SW registration fails
-            });
-        });
-      }
-    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { Menu, X } from 'lucide-react'
+import { profile } from '../data/profile'
+
+const items = [
+  ['work', 'Work'],
+  ['lab', 'Lab'],
+  ['experience', 'Experience'],
+  ['skills', 'Skills'],
+  ['profile', 'Profile'],
+  ['contact', 'Contact'],
+]
+
+function useCurrentSection(pathname) {
+  const [current, setCurrent] = useState(null)
+  useEffect(() => {
+    setCurrent(null)
+    if (pathname !== '/') return
+    // A section is current while it crosses a thin band just below the header.
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) setCurrent(e.target.id)
+        else setCurrent((id) => (id === e.target.id ? null : id))
+      }),
+      { rootMargin: '-25% 0px -70% 0px' },
+    )
+    items.forEach(([id]) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [pathname])
+  return current
+}
+
+export default function Nav() {
+  const { pathname } = useLocation()
+  const current = useCurrentSection(pathname)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const close = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [open])
+
+  const link = (id, label, extra) => (
+    <Link
+      to={`/#${id}`}
+      onClick={() => setOpen(false)}
+      aria-current={current === id ? 'location' : undefined}
+      className={`${extra} font-medium decoration-orange decoration-[3px] underline-offset-8 hover:underline aria-[current]:underline`}
+    >
+      {label}
+    </Link>
+  )
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-line bg-white">
+      <nav aria-label="Main" className="wrap flex h-16 items-center justify-between">
+        <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+          <img src="/media/logos/giasi.webp" alt="" width="36" height="36" />
+          {profile.shortName}
+        </Link>
+        <div className="hidden items-center gap-1 md:flex">
+          {items.map(([id, label]) => <span key={id}>{link(id, label, 'inline-flex min-h-11 items-center px-3 text-[0.9375rem]')}</span>)}
+        </div>
+        <button type="button" className="-mr-2 grid size-11 place-items-center md:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
+          {open ? <X strokeWidth={1.75} /> : <Menu strokeWidth={1.75} />}
+          <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+        </button>
+      </nav>
+      <div id="mobile-menu" hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-white shadow-lg shadow-ink/10 md:hidden">
+        <ul className="wrap py-3">
+          {items.map(([id, label]) => <li key={id}>{link(id, label, 'flex min-h-12 items-center text-xl')}</li>)}
+        </ul>
+      </div>
+    </header>
+  )
+}

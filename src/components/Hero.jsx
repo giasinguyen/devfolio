@@ -1,0 +1,72 @@
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, Github, Linkedin } from 'lucide-react'
+import { jobs, profile } from '../data/profile'
+import { bySlug } from '../data/projects'
+import DeskStage from './DeskStage'
+import ProjectKeys from './ProjectKeys'
+import { useSceneMode } from './useSceneMode'
+
+export default function Hero() {
+  const wrap = useRef(null)
+  const [selected, setSelected] = useState('pace')
+  const mode = useSceneMode()
+  const project = bySlug(selected)
+
+  return (
+    <section ref={wrap} aria-labelledby="hero-name" className={mode.scroll ? 'relative h-[165svh]' : 'relative'}>
+      <div className={`grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ${mode.scroll ? 'sticky top-16 h-[calc(100svh-4rem)] min-h-[37rem]' : 'lg:min-h-[calc(100svh-4rem)]'}`}>
+        <div className="flex flex-col justify-center gap-6 px-[clamp(1.25rem,4vw,2.5rem)] py-9 lg:py-6 lg:pl-[max(2.5rem,calc((100vw-82rem)/2+2.5rem))] lg:pr-10">
+          <div>
+            <h1 id="hero-name" className="text-[clamp(2.75rem,5.1vw,4.75rem)] leading-[1.08] tracking-[-0.035em]">
+              Nguyễn Trần <span className="whitespace-nowrap">Gia Sĩ</span>
+            </h1>
+            <p className="mt-4 text-[clamp(1.375rem,2vw,1.75rem)] font-semibold leading-tight tracking-tight">{profile.title}</p>
+            <p className="mt-1 text-muted">{profile.level}, {profile.city}</p>
+          </div>
+          <p className="max-w-[46ch] text-lg leading-relaxed">
+            I build web and mobile applications, mostly with Java and Spring Boot on the server. I work at two companies while finishing my graduation project, CodeMentor.
+          </p>
+          <ul className="flex flex-wrap gap-x-8 gap-y-4" aria-label="Where I work now">
+            {jobs.map((job) => (
+              <li key={job.id}>
+                <Link to="/#experience" className="group flex min-h-11 items-center gap-3">
+                  {job.wideLogo ? (
+                    <img src={job.logo} alt={job.company} width="350" height="50" className="h-6 w-auto" />
+                  ) : (
+                    <>
+                      <img src={job.logo} alt="" width="36" height="36" className="rounded-lg" />
+                      <span className="font-semibold">{job.company}</span>
+                    </>
+                  )}
+                  <span className="text-[0.9375rem] text-muted group-hover:underline">{job.since}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link to="/#work" className="btn">Explore projects <ArrowRight size={19} strokeWidth={2} aria-hidden="true" /></Link>
+            <Link to="/#experience" className="link inline-flex min-h-11 items-center">See my experience</Link>
+            <span className="flex">
+              <a href={profile.github} className="grid size-11 place-items-center hover:text-orange-deep"><Github strokeWidth={1.75} aria-hidden="true" /><span className="sr-only">GitHub</span></a>
+              <a href={profile.linkedin} className="grid size-11 place-items-center hover:text-orange-deep"><Linkedin strokeWidth={1.75} aria-hidden="true" /><span className="sr-only">LinkedIn</span></a>
+            </span>
+          </div>
+        </div>
+
+        <div className="flex min-h-0 flex-col bg-orange">
+          <DeskStage wrap={wrap} mode={mode} selected={selected} onSelect={setSelected} />
+          <div className="relative z-10 flex flex-col gap-4 bg-ink px-[clamp(1.25rem,3vw,2rem)] py-5 text-white xl:flex-row xl:items-center xl:justify-between">
+            <ProjectKeys value={selected} onChange={setSelected} label="Choose the project on the screen" />
+            <div className="xl:text-right" aria-live="polite">
+              <p className="text-[0.9375rem] leading-snug text-white/85">{project.kind}. {project.subtitle}.</p>
+              <Link to={`/work/${selected}`} className="inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-orange decoration-2 underline-offset-4 hover:decoration-white">
+                Open the {project.name} case study <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

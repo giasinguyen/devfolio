@@ -1,19 +1,10 @@
 {
-  "name": "Nguyen Tran Gia Si - Dev Portfolio",
-  "short_name": "GiaSi Dev Portfolio",
-  "description": "Full Stack Developer Portfolio - Spring Boot & React Expert",
-  "theme_color": "#1e293b",
-  "background_color": "#0f172a",
-  "display": "standalone",
-  "orientation": "portrait-primary",
-  "scope": "/",
+  "name": "Nguyễn Trần Gia Sĩ — Software Developer",
+  "short_name": "Gia Sĩ",
+  "description": "Portfolio of Nguyễn Trần Gia Sĩ, a software developer in Ho Chi Minh City.",
+  "theme_color": "#ff6a13",
+  "background_color": "#ffffff",
+  "display": "browser",
   "start_url": "/",
-  "icons": [
-    {
-      "src": "/logo.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable any"
-    }
-  ]
+  "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
 }
