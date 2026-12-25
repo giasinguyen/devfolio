@@ -36,7 +36,7 @@ function useCurrentSection(pathname) {
   return current
 }
 
-// While the hero is behind the bar, the bar takes its colour.
+// The bar has no edge while the hero is behind it, so the first view stays in one piece.
 function useOverHero(pathname) {
   const [over, setOver] = useState(pathname === '/')
   useEffect(() => {
@@ -71,7 +71,7 @@ export default function Nav() {
       to={`/#${id}`}
       onClick={() => setOpen(false)}
       aria-current={current === id ? 'location' : undefined}
-      className={`${extra} relative font-medium transition-colors ${overHero && slides ? 'hover:underline hover:decoration-2 hover:underline-offset-8' : 'text-ink hover:text-orange-deep'} aria-[current]:text-orange-deep`}
+      className={`${extra} relative font-medium transition-colors hover:text-orange-deep aria-[current]:text-orange-deep`}
     >
       {label}
       {slides && current === id && <motion.span layoutId="nav-mark" aria-hidden="true" className="absolute inset-x-3 bottom-1 h-[3px] rounded-full bg-orange" transition={snap} />}
@@ -79,13 +79,13 @@ export default function Nav() {
   )
 
   return (
-    <header className={`sticky top-0 z-40 transition-colors duration-300 ${overHero ? 'bg-orange text-white' : 'bg-white shadow-[0_1px_0_var(--color-line)]'}`}>
+    <header className={`sticky top-0 z-40 transition-shadow duration-300 bg-white ${overHero ? '' : 'shadow-[0_1px_0_var(--color-line)]'}`}>
       <nav aria-label="Main" className="wrap flex h-16 items-center justify-between">
         <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-          <img src="/media/logos/giasi.webp" alt="" width="40" height="40" className="rounded-full bg-white p-0.5" />
-          {profile.shortName}
+          <img src="/media/logos/giasi.webp" alt="" width="40" height="40" className="rounded-full bg-tint p-0.5" />
+          {profile.handle}
         </Link>
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="-mr-3 hidden items-center gap-1 md:flex">
           {items.map(([id, label]) => <span key={id}>{link(id, label, 'inline-flex min-h-11 items-center px-3 text-[0.9375rem]', true)}</span>)}
         </div>
         <button type="button" className="-mr-2 grid size-11 place-items-center md:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
@@ -93,7 +93,7 @@ export default function Nav() {
           <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
         </button>
       </nav>
-      <motion.span aria-hidden="true" className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-orange" style={{ scaleX: progress, opacity: overHero ? 0 : 1 }} />
+      <motion.span aria-hidden="true" className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-orange" style={{ scaleX: progress }} />
       <div id="mobile-menu" hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-white shadow-lg shadow-ink/10 md:hidden">
         <ul className="wrap py-3">
           {items.map(([id, label], i) => <li key={id} className="rise" style={{ '--at': `${i * 40}ms`, '--from': '0.75rem' }}>{link(id, label, 'flex min-h-12 items-center text-xl')}</li>)}
