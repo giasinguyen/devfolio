@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { ArrowOut } from './icons'
+import { Words } from './Motion'
+import { arrive, once, snap } from './ease'
 import { education, jobs } from '../data/profile'
 
 function Entry({ logo, wideLogo, name, href, title, period, children }) {
   return (
-    <li className="grid gap-x-14 gap-y-5 border-t border-line py-10 lg:grid-cols-12">
+    <li className="relative grid gap-x-14 gap-y-5 py-10 lg:grid-cols-12">
+      <motion.span aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-line" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={once} transition={{ duration: 1.1, ease: arrive }} />
       <div className="lg:col-span-4">
-        <div className="flex h-14 items-center">
+        <motion.div className="flex h-14 origin-left items-center" initial={{ scale: 0.6, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={once} transition={{ ...snap, delay: 0.1 }}>
           <img src={logo} alt={`${name} logo`} {...(wideLogo ? { width: 350, height: 50, className: 'h-8 w-auto' } : { width: 56, height: 56, className: 'rounded-xl' })} />
-        </div>
-        <h3 className="mt-4 text-2xl">{name}</h3>
+        </motion.div>
+        <h3 className="mt-4 text-2xl"><Words delay={0.08}>{name}</Words></h3>
         <p className="mt-1 font-semibold">{title}</p>
         <p className="text-muted">{period}</p>
         {href && <a href={href} className="link mt-1 inline-flex min-h-11 items-center gap-1">{new URL(href).host} <ArrowOut size={16} aria-hidden="true" /></a>}
@@ -21,14 +25,14 @@ function Entry({ logo, wideLogo, name, href, title, period, children }) {
 
 const Points = ({ items }) => (
   <ul className="mt-4 list-disc space-y-2 pl-5 marker:text-orange">
-    {items.map((x) => <li key={x}>{x}</li>)}
+    {items.map((x, i) => <motion.li key={x} initial={{ opacity: 0, x: 28 }} whileInView={{ opacity: 1, x: 0 }} viewport={once} transition={{ duration: 0.55, ease: arrive, delay: 0.1 + i * 0.07 }}>{x}</motion.li>)}
   </ul>
 )
 
 export default function Experience() {
   return (
     <section id="experience" aria-labelledby="experience-title" className="wrap py-20 lg:py-28">
-      <h2 id="experience-title" className="h-section">Experience and education</h2>
+      <h2 id="experience-title" className="h-section"><Words>Experience and education</Words></h2>
       <p className="measure mt-4 text-lg text-muted">I currently hold two developer jobs and I’m in the final year of my degree. Company work is described in general terms because the code is private.</p>
       <ul className="mt-12">
         {jobs.map((job) => (
