@@ -33,9 +33,22 @@ Aluminium, matte plastic and a felt mat, lit by soft panels defined in the scene
 
 ## Motion
 
-- GSAP owns the camera. Scrolling through the hero moves it from three quarters, to the front, to the screen, where the real project image takes over.
-- Framer Motion owns the project list and the portrait.
-- The scene draws only when something changes. It loads after the text, on wide screens with a mouse. Phones and people who prefer reduced motion get a still image, and a button turns 3D on. Scrolling never moves the camera for them.
+One idea runs through the site: press something and something travels.
+
+- **Desk.** The scene starts exactly where the still image was, then a wave runs across the keyboard and the four keys are pressed in turn. Choosing a project sends another wave and sweeps the new picture across the screen. Scrolling moves the camera into the screen. GSAP owns the camera, the scene owns everything else on the desk.
+- **Figures.** A request visits its three steps, two chosen sessions move from step to step, and a message hops between lanes. They play once when seen, and again when the pointer enters.
+- **Lab.** Items keep their identity. The chips a client picked are the chips that land on the coach's screen, and a dot shows where a request or message is.
+- **Pages.** Opening a project carries its picture to the top of the case study, in browsers with view transitions.
+- **Reading.** Headings rise word by word from behind an edge, pictures are uncovered, rows fill from the left. Nothing loops except the three dots while a message is being sent.
+
+Curves and springs are in `src/components/ease.js`: `arrive` for things that appear, `travel` for things that move between places, `snap` for presses. DOM motion uses Framer Motion, and the first view uses CSS so it starts with the first paint.
+
+Rules:
+
+- Watch the mask, not the masked word. An element that starts fully clipped never counts as visible, so its animation would never start.
+- Do not fade text that someone may be reading. Light up the current step instead.
+- With reduced motion the scene stays still, figures show their final state and pages open without a transition.
+- The scene draws only when something changes. Phones get the still image and a button that turns 3D on.
 
 ## Images
 

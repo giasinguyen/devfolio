@@ -12,7 +12,7 @@ async function open(width, height, scale = 1) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale })
   await page.goto(base)
   await page.locator('[data-stage="webgl"]').waitFor({ timeout: 20000 })
-  await page.waitForTimeout(600)
+  await page.waitForTimeout(3200) // let the welcome finish
   return page
 }
 
