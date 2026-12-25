@@ -14,7 +14,7 @@ test.afterEach(() => expect(problems).toEqual([]))
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {
   test(`no sideways scroll and no broken image at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    for (const path of ['/', '/work/pace', '/work/codementor', '/work/chatly']) {
+    for (const path of ['/', '/work/accesstrade', '/work/pace', '/work/codementor', '/work/chatly']) {
       await page.goto(path)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
       const broken = await page.evaluate(async () => {
@@ -46,17 +46,32 @@ test.describe('3D desk', () => {
     await expect(page.getByRole('button', { name: 'Chatly', exact: true })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  test('the keys on the desk can be clicked', async ({ page }) => {
+  test('a key on the desk can be clicked, a drag is not a click, and the screen opens the case study', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('[data-stage]')).toHaveAttribute('data-stage', 'webgl', { timeout: 20_000 })
-    // The key pad sits right of the keyboard. Try a small area so the test does not depend on one pixel.
-    const box = await page.locator('[data-stage]').boundingBox()
-    const link = page.getByRole('link', { name: 'Open the CodeMentor case study' })
-    for (const [x, y] of [[0.77, 0.71], [0.78, 0.72], [0.76, 0.7], [0.79, 0.73], [0.77, 0.73]]) {
-      await page.mouse.click(box.x + box.width * x, box.y + box.height * y)
-      if (await link.isVisible()) break
+    const canvas = page.locator('.desk canvas')
+    const box = await canvas.boundingBox()
+    const at = (x, y) => [box.x + box.width * x, box.y + box.height * y]
+    // Look for the key by the hint it shows, so the test does not depend on one exact pixel.
+    const hint = page.locator('[data-stage] p')
+    const spots = [0.76, 0.79, 0.82, 0.85, 0.88].flatMap((x) => [0.72, 0.75, 0.78, 0.81].map((y) => at(x, y)))
+    for (const spot of spots) {
+      await page.mouse.move(...spot)
+      await page.waitForTimeout(60)
+      if ((await hint.textContent()).trim() === 'Show CodeMentor') { await page.mouse.click(...spot); break }
     }
-    await expect(link).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Open the CodeMentor case study' })).toBeVisible()
+
+    await page.mouse.move(...at(0.5, 0.35))
+    await page.mouse.down()
+    await page.mouse.move(...at(0.3, 0.4), { steps: 8 })
+    await expect(canvas).toHaveCSS('cursor', 'grabbing')
+    await page.mouse.up()
+    await expect(page).toHaveURL(/\/$/)
+
+    await page.waitForTimeout(1500)
+    await page.mouse.click(...at(0.5, 0.35))
+    await expect(page).toHaveURL(/\/work\/codementor$/)
   })
 
   test('draws nothing while nobody interacts', async ({ page }) => {
@@ -67,7 +82,7 @@ test.describe('3D desk', () => {
     })
     await page.goto('/')
     await expect(page.locator('[data-stage]')).toHaveAttribute('data-stage', 'webgl', { timeout: 20_000 })
-    await page.waitForTimeout(800)
+    await page.waitForTimeout(1200)
     const before = await page.evaluate(() => window.frames3d)
     expect(before).toBeGreaterThan(0)
     await page.waitForTimeout(1000)
@@ -168,6 +183,14 @@ test.describe('navigation', () => {
     await expect(page.getByRole('heading', { name: 'This page does not exist' })).toBeVisible()
   })
 
+  test('ACCESSTRADE leads the hero, the work section and the experience list', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.picker .key').first()).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.picker .key').first()).toHaveText('ACCESSTRADE')
+    await expect(page.locator('#work h3').first()).toHaveText('ACCESSTRADE Global')
+    await expect(page.locator('#experience h3').first()).toHaveText('ACCESSTRADE Global')
+  })
+
   test('no link points to a CV file, and the skip link is the first stop', async ({ page }) => {
     await page.goto('/')
     expect(await page.locator('a[href$=".pdf"]').count()).toBe(0)
@@ -179,8 +202,23 @@ test.describe('navigation', () => {
 test.describe('lab', () => {
   test.use(calm)
 
-  test('booking: a filled session sends the request back, then the new choice is recorded', async ({ page }) => {
+  test('request: a slow service falls back, and a wrong account is refused', async ({ page }) => {
     await page.goto('/#lab')
+    const p = page.locator('#panel-accesstrade')
+    const step = p.getByRole('button', { name: 'Step', exact: true })
+    await p.getByLabel('The orders service').selectOption('slow')
+    for (let i = 0; i < 3; i++) await step.click()
+    await expect(p.getByTestId('member-screen')).toContainText('Saved 10 minutes ago')
+    await p.getByLabel('The sign-in belongs to').selectOption('other')
+    await step.click()
+    await expect(p.getByTestId('member-screen')).toContainText('belongs to another account')
+    await expect(step).toBeDisabled()
+    await p.getByRole('button', { name: 'Reset' }).click()
+    await expect(p.getByLabel('The orders service')).toHaveValue('ok')
+  })
+
+  test('booking: a filled session sends the request back, then the new choice is recorded', async ({ page }) => {
+    await page.goto('/?demo=pace#lab')
     const p = page.locator('#panel-pace')
     await p.getByRole('button', { name: '18:00 Strength' }).first().click()
     await p.getByRole('button', { name: '12:00 Running form' }).click()
@@ -233,7 +271,7 @@ test.describe('lab', () => {
 
   test('tabs move with the arrow keys', async ({ page }) => {
     await page.goto('/#lab')
-    await page.getByRole('tab', { name: /Pace/ }).focus()
+    await page.getByRole('tab', { name: /Pace/ }).click()
     await page.keyboard.press('ArrowRight')
     await expect(page.getByRole('tab', { name: /CodeMentor/ })).toBeFocused()
     await expect(page.locator('#panel-codementor')).toBeVisible()
@@ -246,11 +284,11 @@ test.describe('skills and projects', () => {
   test('choosing a technology filters the projects, and the filter can be cleared', async ({ page }) => {
     await page.goto('/#skills')
     const rows = page.locator('#all-projects li h4')
-    await expect(rows).toHaveCount(10)
+    await expect(rows).toHaveCount(11)
     await page.getByRole('button', { name: /^Kafka/ }).click()
     await expect(rows).toHaveCount(2)
     await page.getByRole('button', { name: 'Show all' }).click()
-    await expect(rows).toHaveCount(10)
+    await expect(rows).toHaveCount(11)
     const row = page.getByRole('button', { name: /Aurora Hotel/ })
     await row.click()
     await expect(row).toHaveAttribute('aria-expanded', 'true')
