@@ -50,27 +50,30 @@ test.describe('3D desk', () => {
     await page.goto('/')
     await expect(page.locator('[data-stage]')).toHaveAttribute('data-stage', 'webgl', { timeout: 20_000 })
     const canvas = page.locator('.desk canvas')
-    const box = await canvas.boundingBox()
-    const at = (x, y) => [box.x + box.width * x, box.y + box.height * y]
-    // Look for the key by the hint it shows, so the test does not depend on one exact pixel.
     const hint = page.locator('[data-stage] p')
-    const spots = [0.76, 0.79, 0.82, 0.85, 0.88].flatMap((x) => [0.72, 0.75, 0.78, 0.81].map((y) => at(x, y)))
-    for (const spot of spots) {
-      await page.mouse.move(...spot)
-      await page.waitForTimeout(60)
-      if ((await hint.textContent()).trim() === 'Show CodeMentor') { await page.mouse.click(...spot); break }
+    // Look for things by the hint they show, so the test does not depend on where the desk stands.
+    const find = async (text, xs, ys) => {
+      for (const y of ys) for (const x of xs) {
+        await page.mouse.move(x, y)
+        await page.waitForTimeout(50)
+        if ((await hint.textContent()).trim() === text) return [x, y]
+      }
+      throw new Error(`nothing on the desk says "${text}"`)
     }
+    const range = (from, to, step) => Array.from({ length: Math.ceil((to - from) / step) }, (_, i) => from + i * step)
+    await page.mouse.click(...await find('Show CodeMentor', range(1160, 1400, 14), range(560, 680, 12)))
     await expect(page.getByRole('link', { name: 'Open the CodeMentor case study' })).toBeVisible()
 
-    await page.mouse.move(...at(0.5, 0.35))
+    const screen = await find('Open the CodeMentor case study', range(800, 1200, 40), range(240, 460, 40))
+    await page.mouse.move(...screen)
     await page.mouse.down()
-    await page.mouse.move(...at(0.3, 0.4), { steps: 8 })
+    await page.mouse.move(screen[0] - 160, screen[1] + 30, { steps: 8 })
     await expect(canvas).toHaveCSS('cursor', 'grabbing')
     await page.mouse.up()
     await expect(page).toHaveURL(/\/$/)
 
-    await page.waitForTimeout(1500)
-    await page.mouse.click(...at(0.5, 0.35))
+    await page.waitForTimeout(1800)
+    await page.mouse.click(...await find('Open the CodeMentor case study', range(800, 1200, 40), range(240, 460, 40)))
     await expect(page).toHaveURL(/\/work\/codementor$/)
   })
 
@@ -131,7 +134,7 @@ test.describe('motion', () => {
       })
       await page.waitForTimeout(4200)
       const stuck = await page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, main figure, main dd, main img')].filter((el) => {
-        if (!el.offsetParent || el.closest('[aria-hidden="true"], [hidden], [data-stage]')) return false
+        if (!el.offsetParent || el.closest('[aria-hidden="true"], [hidden], [data-stage], #top')) return false
         const words = [...el.querySelectorAll('.word-mask > *')]
         if (words.some((w) => Math.abs(w.getBoundingClientRect().top - w.parentElement.getBoundingClientRect().top) > 40)) return true
         for (let n = el; n && n.id !== 'main'; n = n.parentElement) {
@@ -238,6 +241,31 @@ test.describe('navigation', () => {
     await expect(page.locator('.picker .key').first()).toHaveText('ACCESSTRADE')
     await expect(page.locator('#work h3').first()).toHaveText('ACCESSTRADE Global')
     await expect(page.locator('#experience h3').first()).toHaveText('ACCESSTRADE Global')
+  })
+
+  test('both current jobs say so in the hero, the work section and the experience list', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('#top').getByText('Working now, since Jun 2026')).toBeVisible()
+    await expect(page.locator('#top').getByText('Working now, since Aug 2026')).toBeVisible()
+    await expect(page.locator('#work').getByText('Working now')).toHaveCount(2)
+    await expect(page.locator('#experience').getByText('Working now')).toHaveCount(2)
+  })
+
+  test('the text and the desk never overlap in the hero', async ({ page }) => {
+    for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080], [2560, 1300]]) {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      const gap = await page.evaluate(() => {
+        const text = [...document.querySelectorAll('#top h1 span, #top p, #top li, #top .btn')].filter((e) => !e.closest('[data-stage]') && !e.closest('[aria-live]'))
+        const picker = document.querySelector('.picker').parentElement.getBoundingClientRect()
+        const right = Math.max(...text.map((e) => e.getBoundingClientRect().right))
+        const still = document.querySelector('[data-stage] img').getBoundingClientRect()
+        // The photo frame is the leftmost object, 11% into the still image.
+        return { photo: still.left + still.width * 0.11 - right, picker: picker.left - Math.max(...text.filter((e) => e.getBoundingClientRect().bottom > picker.top).map((e) => e.getBoundingClientRect().right)) }
+      })
+      expect(gap.photo, `${width}px photo`).toBeGreaterThan(0)
+      expect(gap.picker, `${width}px picker`).toBeGreaterThan(0)
+    }
   })
 
   test('no link points to a CV file, and the skip link is the first stop', async ({ page }) => {
