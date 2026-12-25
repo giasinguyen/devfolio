@@ -64,7 +64,7 @@ export default function SkillsAndProjects() {
                 <ul className="mt-3 border-t border-orange-soft">
                   {group.skills.map((s) => (
                     <li key={s.id} className="border-b border-orange-soft">
-                      <button type="button" aria-pressed={filter === s.id} onClick={() => choose(s.id)} className="grid min-h-12 w-full grid-cols-1 gap-x-4 px-3 py-2.5 text-left transition-colors hover:bg-orange-soft aria-pressed:bg-orange sm:grid-cols-[11.5rem_1fr_auto] sm:items-baseline">
+                      <button type="button" aria-pressed={filter === s.id} onClick={() => choose(s.id)} className="grid min-h-12 w-full grid-cols-1 gap-x-4 px-3 py-2.5 text-left transition-colors hover:bg-orange-soft aria-pressed:bg-orange aria-pressed:text-white sm:grid-cols-[11.5rem_1fr_auto] sm:items-baseline">
                         <span className="font-semibold">{s.name}</span>
                         <span className={`text-[0.9375rem] leading-snug ${filter === s.id ? '' : 'text-muted'}`}>{s.use}</span>
                         <span className={`hidden text-[0.9375rem] sm:block ${filter === s.id ? '' : 'text-muted'}`}>{using(s.id).length} {using(s.id).length === 1 ? 'project' : 'projects'}</span>

@@ -4,13 +4,14 @@
   --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
-  --color-ink: #1b1410;
-  --color-muted: #5f534b;
-  --color-line: #ecdcd0;
-  --color-tint: #fff4ec;
-  --color-orange: #ff6a13;
-  --color-orange-soft: #ffd9c0;
-  --color-orange-deep: #b93d08;
+  --color-ink: #1f1510;
+  --color-muted: #64554c;
+  --color-line: #f0dcd0;
+  --color-tint: #fff5ef;
+  /* The brightest orange on which small white text still reaches 4.5:1. */
+  --color-orange: #d44500;
+  --color-orange-soft: #ffdccb;
+  --color-orange-deep: #ad3700;
 }
 
 @layer base {
@@ -30,7 +31,7 @@
     accent-color: var(--color-orange);
     caret-color: var(--color-orange-deep);
   }
-  ::selection { background: var(--color-orange); color: var(--color-ink); }
+  ::selection { background: var(--color-orange); color: #fff; }
   :focus-visible {
     outline: 3px solid var(--color-ink);
     outline-offset: 3px;
@@ -59,34 +60,46 @@
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     min-height: 3rem; padding: 0.625rem 1.25rem; border-radius: 0.625rem;
-    font-weight: 600; background: var(--color-orange); color: var(--color-ink);
+    font-weight: 600; background: var(--color-orange); color: #fff;
     transition: background-color 160ms, transform 160ms;
   }
-  .btn:hover:not(:disabled) { background: #ff8440; }
+  .btn:hover:not(:disabled) { background: var(--color-orange-deep); }
   .btn:active:not(:disabled) { transform: translateY(1px); }
   .btn:disabled { background: var(--color-orange-soft); color: var(--color-muted); }
+  .btn-invert { background: #fff; color: var(--color-orange-deep); }
+  .btn-invert:hover:not(:disabled) { background: var(--color-orange-soft); }
+  .link-invert { color: #fff; }
+  .link-invert:hover { color: #fff; }
 
-  /* The keycap shape comes from the desk scene. Only the project picker and the Lab controls use it. */
+  /* The keycap shape comes from the desk scene. Only the project picker and the Lab controls use it.
+     White cap with an orange mark, or orange cap with a white mark. Nothing in between. */
   .key {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem;
     min-height: 3rem; padding: 0.375rem 1rem 0.625rem; border-radius: 0.625rem;
-    font-weight: 600; font-size: 0.9375rem; line-height: 1.2; color: var(--color-ink);
-    background: #fff; border: 1px solid #d9c5b7;
-    box-shadow: inset 0 -5px 0 #f1e3d9;
-    transition: transform 120ms, box-shadow 120ms, padding 120ms, background-color 120ms;
+    font-weight: 600; font-size: 0.9375rem; line-height: 1.2; color: var(--color-orange-deep);
+    background: #fff; border: 1px solid #e9cdbd; box-shadow: inset 0 -5px 0 #fbe7dc;
+    transition: transform 120ms, box-shadow 120ms, padding 120ms, background-color 120ms, color 120ms;
   }
   .key:hover:not(:disabled) { background: var(--color-tint); }
   .key:active:not(:disabled), .key[aria-pressed="true"], .key[aria-selected="true"] {
-    padding: 0.5rem 1rem; box-shadow: inset 0 -1px 0 #f1e3d9; transform: translateY(2px);
+    padding: 0.5rem 1rem; box-shadow: inset 0 -1px 0 #fbe7dc; transform: translateY(2px);
   }
-  .key[aria-pressed="true"], .key[aria-selected="true"] {
-    background: var(--color-orange); border-color: var(--color-orange); box-shadow: inset 0 -1px 0 #d94f00;
+  .key[aria-pressed="true"], .key[aria-selected="true"], .key-main {
+    background: var(--color-orange); border-color: var(--color-orange); color: #fff; box-shadow: inset 0 -1px 0 var(--color-orange-deep);
   }
-  /* On the orange Lab background the selected tab turns dark instead. */
-  .key-tab[aria-selected="true"] { background: var(--color-ink); border-color: var(--color-ink); color: #fff; box-shadow: none; }
-  .key-main { background: var(--color-ink); color: #fff; border-color: var(--color-ink); box-shadow: inset 0 -5px 0 #000; }
-  .key-main:hover:not(:disabled) { background: #3a2c23; }
-  .key:disabled { color: #87776c; background: #f8f1ec; box-shadow: inset 0 -5px 0 #f1e7e0; border-color: #e6d8cd; }
+  .key-main { box-shadow: inset 0 -5px 0 var(--color-orange-deep); }
+  .key[aria-pressed="true"]:hover:not(:disabled), .key[aria-selected="true"]:hover, .key-main:hover:not(:disabled) { background: #bf3e00; }
+  .key:disabled:not([aria-pressed="true"]) { color: #8a786d; background: #fbf4f0; box-shadow: inset 0 -5px 0 #f5e9e2; border-color: #efdfd6; }
+
+  /* On an orange surface the selected key goes darker than the surface. */
+  .on-orange [role="tablist"] .key, .on-orange [role="group"].picker .key { border-color: transparent; }
+  .on-orange .picker .key[aria-pressed="true"], .on-orange .key[aria-selected="true"] {
+    background: #8f2d00; border-color: #8f2d00; box-shadow: inset 0 -1px 0 #6e2200;
+  }
+
+  .desk canvas { cursor: grab; }
+  .desk canvas[data-target] { cursor: pointer; }
+  .desk canvas[data-dragging] { cursor: grabbing; }
 
   .field {
     width: 100%; min-height: 3rem; padding: 0.625rem 0.875rem; border-radius: 0.625rem;
