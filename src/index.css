@@ -44,7 +44,7 @@
 }
 
 @layer components {
-  .wrap { width: 100%; max-width: 82rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
+  .wrap { width: 100%; max-width: max(82rem, min(72vw, 110rem)); margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
   .h-section { font-size: clamp(2rem, 4vw, 3.25rem); }
   .measure { max-width: 66ch; }
 
@@ -123,6 +123,20 @@
   .sending i:nth-child(3) { animation-delay: 240ms; }
   @keyframes sending { 40% { transform: translateY(-5px); } 80% { transform: none; } }
 
+  /* A light runs around a job that is current. */
+  .live-card { position: relative; }
+  .live-card::before {
+    content: ""; position: absolute; inset: -5px; border-radius: 1.125rem; padding: 2px; pointer-events: none;
+    background: conic-gradient(from var(--turn), transparent 0 58%, rgb(255 255 255 / 0.25) 70%, #fff 88%, transparent 92%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: turn 3.6s linear infinite; animation-delay: var(--wait, 0s);
+  }
+  @keyframes turn { to { --turn: 360deg; } }
+  .live-dot { position: relative; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 99px; background: currentColor; }
+  .live-dot::before, .live-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+  .live-dot::after { animation-delay: 1.2s; }
+  @keyframes ping { from { transform: scale(1); opacity: 0.55; } 70%, to { transform: scale(3.2); opacity: 0; } }
+
   .desk canvas { cursor: grab; }
   .desk canvas[data-target] { cursor: pointer; }
   .desk canvas[data-dragging] { cursor: grabbing; }
@@ -140,7 +154,11 @@
 ::view-transition-old(root) { animation-duration: 180ms; }
 ::view-transition-new(root) { animation-duration: 420ms; }
 
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
 @media (prefers-reduced-motion: reduce) {
+  .live-card::before, .live-dot::before, .live-dot::after { animation: none !important; }
+  .live-dot::after { transform: scale(1.9); opacity: 0.3; }
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-delay: 0ms !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

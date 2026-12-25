@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { ArrowRight, ArrowOut } from './icons'
 import { bySlug, picture } from '../data/projects'
 import { Journey, Reads, Request } from './Figures'
+import Live from './Live'
 import { Pan, Uncover, Words } from './Motion'
 import ProjectLink from './ProjectLink'
 
@@ -53,6 +54,7 @@ function Jobs() {
         <p className="self-start rounded-xl bg-white px-4 py-3"><img src="/media/logos/accesstrade.webp" alt="ACCESSTRADE logo" width="350" height="50" className="h-6 w-auto sm:h-7" /></p>
         <h3 className="mt-6 text-[clamp(2rem,3.6vw,3rem)]">{at.name}</h3>
         <p className="mt-2 font-medium">{at.kind}. {at.role}. {at.period}.</p>
+        <Live className="mt-3 font-semibold" />
         <p className="measure mt-4 text-lg leading-relaxed">{at.summary}</p>
         <Links project={at} onOrange />
         <div className="mt-9"><Request onOrange /></div>
@@ -63,6 +65,7 @@ function Jobs() {
       </motion.article>
       <motion.article style={calm ? undefined : { y: lift }} className="flex flex-col rounded-3xl bg-tint p-6 sm:p-8 lg:col-span-4">
         <Heading project={pace} />
+        <Live className="mt-3 font-semibold text-orange-deep" />
         <p className="mt-4">{pace.summary}</p>
         <Links project={pace} />
         <figure className="mt-8 flex flex-1 flex-col">
