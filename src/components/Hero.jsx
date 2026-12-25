@@ -32,14 +32,14 @@ export default function Hero() {
               <li key={job.id}>
                 <Link to="/#experience" className="group flex min-h-11 items-center gap-3">
                   {job.wideLogo ? (
-                    <img src={job.logo} alt={job.company} width="350" height="50" className="h-6 w-auto" />
+                    <img src={job.logo} alt={job.company} width="350" height="50" className="h-5 w-auto sm:h-6" />
                   ) : (
                     <>
                       <img src={job.logo} alt="" width="36" height="36" className="rounded-lg" />
                       <span className="font-semibold">{job.company}</span>
                     </>
                   )}
-                  <span className="text-[0.9375rem] text-muted group-hover:underline">{job.since}</span>
+                  <span className="whitespace-nowrap text-[0.9375rem] text-muted group-hover:underline">{job.since}</span>
                 </Link>
               </li>
             ))}

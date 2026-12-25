@@ -28,7 +28,7 @@ export default function DeskStage({ wrap, mode, selected, onSelect }) {
   const showScene = mode.live && ready
 
   return (
-    <div data-stage={showScene ? 'webgl' : 'still'} className="relative aspect-[5/4] min-h-0 flex-1 overflow-hidden sm:aspect-[16/10] lg:aspect-auto">
+    <div data-stage={showScene ? 'webgl' : 'still'} className="relative aspect-[16/10] min-h-0 overflow-hidden lg:aspect-auto lg:flex-1">
       <img
         src={`/media/desk-${selected}.webp`}
         alt={`A desk with a monitor, a keyboard and a framed photo. The screen shows ${project.name}.`}

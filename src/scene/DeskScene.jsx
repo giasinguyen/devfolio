@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { RoundedBox, useTexture } from '@react-three/drei'
-import { MathUtils, Object3D, Color } from 'three'
+import { Color, MathUtils, Object3D, SRGBColorSpace } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -42,6 +42,7 @@ function CameraRig({ wrap, shot, scroll }) {
         .to(v, { ...FRONT, py: FRONT.py * k, pz: FRONT.pz * k, duration: 0.45, ease: 'power1.inOut' })
         .to(v, { px: 0, py: SCREEN.y, pz: SCREEN.z + 0.005 + distance, tx: 0, ty: SCREEN.y, tz: SCREEN.z, duration: 0.43, ease: 'power1.inOut' })
         .to(shot.current, { opacity: 1, duration: 0.1 })
+        .to({}, { duration: 0.04 }) // hold, so the handover is complete before the hero scrolls away
     })
     return () => ctx.revert()
   }, [aspect, scroll, wrap, shot, invalidate])
@@ -227,8 +228,12 @@ function Desk({ wrap, shot, scroll, selected, onSelect, onReady }) {
   const active = featured.findIndex((p) => p.slug === selected)
   const drawn = useRef(false)
 
-  useEffect(() => {
-    textures.forEach((t) => { t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy()) })
+  useLayoutEffect(() => {
+    textures.forEach((t) => {
+      t.colorSpace = SRGBColorSpace
+      t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
+      t.needsUpdate = true
+    })
     invalidate()
   }, [textures, gl, invalidate])
   useEffect(() => { invalidate() }, [active, invalidate])
