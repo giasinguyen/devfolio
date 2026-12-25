@@ -1,228 +1,78 @@
-<div align="center">
-
 # devfolio
 
-### Nguyen Tran Gia Sĩ
-**Java Backend Developer · Open to Internship & Junior Opportunities**
+Portfolio of **Nguyễn Trần Gia Sĩ**, Software Developer in Ho Chi Minh City.
 
-A personal portfolio presenting my projects, technical interests, and resume.
+[nguyentrangiasi.id.vn](https://nguyentrangiasi.id.vn/) · [LinkedIn](https://linkedin.com/in/giasinguyen) · [Email](mailto:giasinguyentran@gmail.com)
 
-[View Portfolio](https://nguyentrangiasi.id.vn/) · [View Resume](public/documents/NguyenTranGiaSi_Intern_JAVA_Backend.pdf) · [Contact](mailto:giasinguyentran@gmail.com)
+<img src="public/media/share.jpg" alt="Home page: name and role on the left, a 3D desk on an orange background on the right" width="900" />
 
-![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Last commit](https://img.shields.io/github/last-commit/giasinguyen/devfolio?style=flat-square&color=d4a84b)
+## What is inside
 
-<img src="public/portfolio.PNG" alt="Portfolio website preview" width="900" />
+- **3D desk** built in code with Three.js. Its three keys choose a project, and scrolling moves the camera into the screen.
+- **Case studies** for Pace, CodeMentor (graduation project) and Chatly, each with its own address under `/work`.
+- **Engineering Lab** with three simulations: booking, access checks and the path of a message. They run in the browser on made-up data.
+- **Skills** that filter the list of projects using them.
 
-</div>
+## Run it
 
----
-
-## About me
-
-I'm **Nguyen Tran Gia Sĩ**, an IT student at the **Industrial University of Ho Chi Minh City**, based in **Ho Chi Minh City, Vietnam**. My focus is Java backend development with **Spring Boot**, alongside React interfaces for web projects.
-
-I'm seeking **internship and junior developer opportunities** where I can contribute to a team, strengthen my backend engineering skills, and learn through practical development work.
-
-This portfolio brings together project summaries, source links, technical skills, and a downloadable resume so recruiters and collaborators can explore my work in one place.
-
-## Explore
-
-- [Selected projects](#selected-projects)
-- [Portfolio capabilities](#portfolio-capabilities)
-- [Technology](#technology)
-- [Architecture](#architecture)
-- [Run locally](#run-locally)
-- [Scripts](#scripts)
-- [Deployment](#deployment)
-- [Content maintenance](#content-maintenance)
-- [Contact](#contact)
-- [License](#license)
-
-## Selected projects
-
-The summaries, roles, technologies, and project destinations below are recorded in [the portfolio project data](src/data/projects.json). They describe the showcased projects; their implementations live in separate repositories.
-
-| Project | Focus | Recorded role | Selected technologies | Explore |
-| :--- | :--- | :--- | :--- | :--- |
-| **Nexatech** | E-commerce: authentication, catalog, cart, orders, blog, and administration | Team Leader & Fullstack Developer | Spring Boot, Next.js, React, JWT | [Source](https://gitlab.com/software-architecture264301/e-commerce) |
-| **Chatly** | Real-time messaging with direct and group conversations | Team Leader & Fullstack Developer | Spring Boot, WebSocket, React Native, PostgreSQL | [Source](https://github.com/giasinguyen/chatly-messaging-platform) |
-| **Aurora Hotel Management** | Hotel operations, bookings, access control, and an AI chatbot | Team Leader & Backend Developer | Spring Boot, React, PostgreSQL, Redis | [Source](https://github.com/giasinguyen/aurora-hotel-management-system) · [Demo](https://www.aurorahotel.io.vn/) |
-| **CodeHub** | Sharing and discovering code snippets | Fullstack Developer | Spring Boot, React, JWT, WebSocket, MariaDB | [Source](https://github.com/giasinguyen/CodeHub) |
-| **NatureGrain** | Organic food e-commerce with product browsing, cart, and administration | Fullstack Developer | Spring Boot, React, JWT, MySQL | [Source](https://github.com/giasinguyen/NatureGrain) |
-
-More entries are available in the website's Projects section. Demo links are included where the project data provides a separate website destination; external availability may vary.
-
-## Portfolio capabilities
-
-| Area | Implementation |
-| :--- | :--- |
-| **Introduction** | Home and About sections present background and development focus. |
-| **Project discovery** | Category filters, project roles, technology tags, source links, and optional demo links. |
-| **Technical profile** | A dedicated Tech Stack section. |
-| **Resume** | Resume section and PDF assets under `public/documents/`. |
-| **Contact** | Required-field validation, submission status, and success/error feedback through Web3Forms. |
-| **Presentation** | Dark styling, responsive layouts, and Framer Motion transitions. |
-| **Loading and recovery** | React lazy loading, Suspense fallbacks, and error boundaries. |
-
-## Technology
-
-### This website
-
-| Layer | Technology | Source |
-| :--- | :--- | :--- |
-| UI | React 19, JavaScript / JSX | [App.jsx](src/App.jsx) |
-| Routing | React Router 7 | [App.jsx](src/App.jsx) |
-| Styling | Tailwind CSS 4, CSS | [Vite configuration](vite.config.js) |
-| Animation | Framer Motion | [Projects component](src/components/Projects/Projects.jsx) |
-| Project content | Local JSON and React hooks | [useProjects.js](src/hooks/useProjects.js) |
-| Contact delivery | Web3Forms HTTP API | [Contact component](src/components/Contact/Contact.jsx) |
-| Build tooling | Vite 6 | [package.json](package.json) |
-| Code checks | ESLint 9 | [package.json](package.json) |
-| Hosting configuration | Vercel, static `dist/` output | [vercel.json](vercel.json) |
-
-Version numbers above reflect the major versions declared in `package.json`.
-
-### Technologies represented in my projects
-
-The project catalog includes **Java, Spring Boot, React, Next.js, React Native, JWT, WebSocket, PostgreSQL, MySQL, MariaDB, MongoDB, and Redis**. These belong to the showcased applications; the portfolio itself is a React frontend.
-
-## Architecture
-
-### Website composition
-
-The application renders its portfolio sections on the `/` route. Home is imported directly; the remaining sections use lazy imports and Suspense.
-
-```mermaid
-flowchart TD
-    App["App · Error boundaries"] --> Router["BrowserRouter · /"]
-    Router --> Shell["Shared navigation and footer"]
-    Router --> Home["Home · direct import"]
-    Router --> Lazy["Lazy sections · Suspense"]
-    Lazy --> Profile["About and Tech Stack"]
-    Lazy --> Projects["Projects"]
-    Lazy --> Resume["Resume"]
-    Lazy --> Contact["Contact"]
-    Data[("projects.json")] --> Projects
-    PDFs["public/documents · PDF assets"] --> Resume
-    Contact --> Forms["Web3Forms API"]
-
-    classDef core fill:#172033,stroke:#60a5fa,color:#f8fafc;
-    classDef section fill:#242016,stroke:#d4a84b,color:#fff7df;
-    classDef resource fill:#122923,stroke:#5eead4,color:#ecfdf5;
-    class App,Router,Shell,Lazy core;
-    class Home,Profile,Projects,Resume,Contact section;
-    class Data,PDFs,Forms resource;
-```
-
-### Project discovery
-
-Filtering runs locally against the imported project data.
-
-```mermaid
-flowchart TD
-    Data[("projects.json")] --> Hook["useProjects"]
-    Choice["Selected category"] --> Hook
-    Hook --> Filter{"All categories?"}
-    Filter -->|Yes| All["Complete project list"]
-    Filter -->|No| Match["Matching category"]
-    All --> Cards["Project cards"]
-    Match --> Cards
-    Cards --> Source["Source repository"]
-    Cards --> Check{"Separate demo URL?"}
-    Check -->|Yes| Demo["Live demo link"]
-    Check -->|No| SourceOnly["Source link only"]
-
-    classDef data fill:#122923,stroke:#5eead4,color:#ecfdf5;
-    classDef action fill:#172033,stroke:#60a5fa,color:#f8fafc;
-    classDef decision fill:#242016,stroke:#d4a84b,color:#fff7df;
-    class Data data;
-    class Hook,Choice,All,Match,Cards,Source,Demo,SourceOnly action;
-    class Filter,Check decision;
-```
-
-## Run locally
-
-Use Node.js and npm compatible with the dependencies in [package-lock.json](package-lock.json). The project does not declare a Node.js version in an `engines` field.
+Node.js 20 or newer.
 
 ```bash
-git clone https://github.com/giasinguyen/devfolio.git
-cd devfolio
-npm ci --legacy-peer-deps
+npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite, normally **http://localhost:5173**. The install command matches the repository's Vercel configuration.
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Build into `dist/` |
+| `npm run preview` | Serve the build |
+| `npm run lint:check` | ESLint without changes |
+| `npm test` | Unit tests for the Lab simulations |
+| `npm run test:e2e` | Build, then browser tests in the installed Google Chrome |
 
-The contact form calls an external service. When adapting this portfolio, configure your own Web3Forms access key in [Contact.jsx](src/components/Contact/Contact.jsx) before using the form.
+## Change the content
 
-## Scripts
+| To change | Edit |
+| --- | --- |
+| Name, jobs, education, contact links | `src/data/profile.js` |
+| Projects and case studies | `src/data/projects.js` |
+| Technologies | `src/data/skills.js` |
+| Page title, description and share text | `index.html` |
 
-| Command | Purpose |
-| :--- | :--- |
-| `npm run dev` | Start the Vite development server. |
-| `npm run build` | Build the website into `dist/`. |
-| `npm run preview` | Serve the production build locally after building. |
-| `npm run lint:check` | Check source files with ESLint without automatic fixes. |
-| `npm run lint` | Run ESLint with automatic fixes; this may modify files. |
-| `npm run clean` | Remove `dist/` and the Vite cache using a POSIX shell command. |
-| `npm run build:prod` | Run clean, then build; requires a shell supporting `rm -rf`. |
+### Add a project
 
-## Deployment
+1. Put `name-1600.webp` and `name-800.webp` in `public/media/work`, and a logo in `public/media/logos`.
+2. Add an entry to `src/data/projects.js`. Leave out any field you cannot back up.
+3. List technologies in `tech` using the ids from `src/data/skills.js`. The skill filter picks them up.
 
-[vercel.json](vercel.json) defines the deployment settings:
+An entry with a `study` list also becomes a featured project with its own page.
 
-| Setting | Value |
-| :--- | :--- |
-| Framework | Vite |
-| Install command | `npm ci --legacy-peer-deps` |
-| Build command | `npm run build` |
-| Output directory | `dist` |
-| Application fallback | Requests rewrite to `/index.html` |
+### Add the chibi picture
 
-To inspect a production build locally:
+Put the file in `public/media`, then set `chibi` in `src/data/profile.js`:
 
-```bash
-npm run build
-npm run preview
+```js
+chibi: { src: '/media/chibi.webp', alt: 'Chibi drawing of Gia Sĩ with a laptop' },
 ```
 
-The portfolio URL recorded in this repository is **[nguyentrangiasi.id.vn](https://nguyentrangiasi.id.vn/)**.
+The Photo / Chibi switch appears by itself, and the frame on the 3D desk follows the choice.
 
-## Content maintenance
+### Redraw generated images
 
-| Update | Location |
-| :--- | :--- |
-| Introduction and background | [Home](src/components/Home/Home.jsx), [About](src/components/About/About.jsx) |
-| Project descriptions, roles, categories, and destinations | [projects.json](src/data/projects.json) |
-| Displayed skills | [TechStack.jsx](src/components/TechStack/TechStack.jsx) |
-| Resume presentation and PDF references | [Resume.jsx](src/components/Resume/Resume.jsx) |
-| Resume files | [public/documents](public/documents/) |
-| Contact details and form integration | [Contact.jsx](src/components/Contact/Contact.jsx) |
-| Page metadata | [seoConfigs.js](src/components/SEO/seoConfigs.js) |
-| Build and deployment configuration | [vite.config.js](vite.config.js), [vercel.json](vercel.json) |
+After changing the desk or a featured image, start `npm run dev -- --port 5199` and run `node scripts/capture.mjs`. It redraws the still images of the desk, the picture of this site and the share image.
 
-For changes, run the relevant lint and build commands and inspect the affected sections in the browser. Keep project descriptions and links aligned with the actual project repositories.
+## Structure
 
-## Contact
+```text
+src/
+  data/        facts shown on the site
+  components/  sections of the home page
+  pages/       home, case study, not found
+  scene/       the 3D desk, loaded separately
+  lab/         simulations: plain state machines, their views and tests
+tests/         browser tests
+```
 
-**Nguyen Tran Gia Sĩ**  
-Java backend development · Ho Chi Minh City, Vietnam
+Design notes are in [DESIGN.md](DESIGN.md), product notes in [PRODUCT.md](PRODUCT.md), and the refactor plan in [docs/PORTFOLIO_PLAN.md](docs/PORTFOLIO_PLAN.md).
 
-- **Email:** [giasinguyentran@gmail.com](mailto:giasinguyentran@gmail.com)
-- **GitHub:** [@giasinguyen](https://github.com/giasinguyen)
-- **LinkedIn:** [giasinguyen](https://linkedin.com/in/giasinguyen)
-- **Portfolio:** [nguyentrangiasi.id.vn](https://nguyentrangiasi.id.vn/)
-- **Resume:** [Java Backend Internship CV](public/documents/NguyenTranGiaSi_Intern_JAVA_Backend.pdf)
-
-## License
-
-This repository currently does not include a standalone license file. Contact the author for reuse permissions.
-
----
-
-<div align="center">
-  <sub>devfolio · Nguyen Tran Gia Sĩ</sub>
-</div>
+The contact form uses [Web3Forms](https://web3forms.com). If you reuse this code, change the key in `src/components/Contact.jsx`.
