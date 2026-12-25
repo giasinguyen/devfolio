@@ -1,6 +1,7 @@
 export const profile = {
   name: 'Nguyễn Trần Gia Sĩ',
   shortName: 'Gia Sĩ',
+  handle: 'giasinguyen',
   title: 'Software Developer',
   level: 'Fresher / Junior',
   city: 'Ho Chi Minh City, Vietnam',

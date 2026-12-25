@@ -21,6 +21,7 @@ export default function Hero() {
             <h1 id="hero-name" className="text-[clamp(2.75rem,5.1vw,4.75rem)] leading-[1.08] tracking-[-0.035em]">
               Nguyễn Trần <span className="whitespace-nowrap">Gia Sĩ</span>
             </h1>
+            <p className="mt-2 text-muted">{profile.handle}</p>
             <p className="mt-4 text-[clamp(1.375rem,2vw,1.75rem)] font-semibold leading-tight tracking-tight">{profile.title}</p>
             <p className="mt-1 text-muted">{profile.level}, {profile.city}</p>
           </div>
