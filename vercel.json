@@ -3,7 +3,7 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "installCommand": "npm ci --legacy-peer-deps",
+  "installCommand": "npm ci",
   "env": {
     "NODE_ENV": "production",
     "NODE_OPTIONS": "--max_old_space_size=4096"
