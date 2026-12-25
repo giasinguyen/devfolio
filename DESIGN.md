@@ -37,7 +37,7 @@ With a mouse, a label follows the pointer and says what a click would do.
 
 ## Current jobs
 
-A job that is current gets the `Live` badge: a solid orange pill with a pulsing dot and the words "Active now". It is the only solid pill on the site. In the hero a light also runs around its card. The length of time is counted from `start` in `src/data/profile.js`. Remove `live` when a job ends.
+A job that is current gets the `Live` badge: a solid orange pill with a pulsing dot and the words "Active now". It is the only solid pill on the site. In the hero a light also runs around its card. The length of time is counted from `start` in `src/data/profile.js`. Every entry in `jobs` counts as current.
 
 ## The desk
 
