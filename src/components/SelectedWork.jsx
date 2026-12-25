@@ -93,7 +93,7 @@ function CodeMentor() {
       </div>
       <div className="lg:col-span-8">
         <figure>
-          <Uncover from="left"><img {...picture(p)} data-picture="codementor" sizes="(min-width: 1024px) 55vw, 92vw" alt={p.alt} width="1600" height="1000" loading="lazy" className="w-full" /></Uncover>
+          <Uncover from="left" className="border border-line"><img {...picture(p)} data-picture="codementor" sizes="(min-width: 1024px) 55vw, 92vw" alt={p.alt} width="1600" height="1000" loading="lazy" className="w-full" /></Uncover>
           <figcaption className="mt-3 text-[0.9375rem] text-muted">{p.imageNote}</figcaption>
         </figure>
         <h4 className="mt-8 font-semibold">What may the tutor read?</h4>

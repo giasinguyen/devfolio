@@ -34,7 +34,7 @@ Bản này thay cho prompt gốc ngày 25/12/2026. Chỗ nào khác prompt gốc
 | --- | --- |
 | ACCESSTRADE | Trang chủ công khai accesstrade.global |
 | Pace (Active Fox, Ikizen Grand, Pace Training) | Trang App Store công khai và pace.training |
-| CodeMentor | Ảnh chụp màn hình trên codementor.cloud |
+| CodeMentor | Trang chủ và các màn hình trên codementor.cloud |
 | Chatly, NatureGrain, HuongBien | Ảnh trong repo công khai của dự án |
 | NexaTech, Aurora, CodeHub, SoleStore | Chạy frontend từ repo rồi chụp, không có dữ liệu backend |
 | Devfolio | Chụp từ chính trang này |
