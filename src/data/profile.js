@@ -27,7 +27,7 @@ export const jobs = [
     about: 'Pace makes software for gyms, studios and coaches, including the member apps that clubs give to their clients.',
     points: [
       'Work on how clients choose training sessions and how coaches review those requests.',
-      'Work across the club products Active Fox, ROAR and Ikizen Grand, each with its own members and rules.',
+      'Contribute to three club products: Active Fox, ROAR and Ikizen Grand.',
     ],
     products: [
       { name: 'Active Fox', logo: '/media/logos/active-fox.webp', href: 'https://apps.apple.com/vn/app/active-fox/id6793231893' },
