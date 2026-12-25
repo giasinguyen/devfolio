@@ -1,19 +1,19 @@
 # Design
 
-Orange and white, one desk, and four keys that lead to the work.
+White ground, orange components, one desk, and four keys that lead to the work.
 
 ## Colour
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `orange` | `#d44500` | Every orange surface, main buttons, selected state |
-| `orange-deep` | `#ad3700` | Links on white, panels inside an orange surface |
-| `orange-soft` | `#ffdccb` | Dividers and quiet frames |
-| `tint` | `#fff5ef` | Quiet section background |
-| `ink` | `#1f1510` | Text on white |
-| `muted` | `#64554c` | Secondary text on white |
+| `orange` | `#d44500` | Buttons, selected keys, badges, marks, the step in progress |
+| `orange-deep` | `#ad3700` | Links and small orange text |
+| `orange-soft` | `#ffdccb` | Lines and quiet fills |
+| `tint` | `#fff5ef` | The Lab, Skills and the ACCESSTRADE panel |
+| `ink` | `#1f1510` | Text |
+| `muted` | `#64554c` | Secondary text |
 
-Text on orange is always white. `#d44500` is the brightest orange where small white text still reaches 4.5:1, so do not lighten it.
+Orange never fills a section. Large orange areas felt heavy, so grounds are white or `tint` and the colour sits in things you can press or follow. Text on orange is white, and `#d44500` is the brightest orange where small white text still reaches 4.5:1. There is no second accent, not even for status.
 
 ## Order
 
@@ -29,13 +29,15 @@ The key with a thick lower edge comes from the desk scene. It is used for the pr
 
 ## The hero
 
-One orange stage with no panels, borders or horizon. The page colour is the backdrop, and the scene only adds the objects, a pool of light and their shadows on top of it. The navigation bar takes the same colour until the hero has scrolled away. From 1280px the desk stands beside the text; below that it stands under it.
+One white stage with no panels, borders or horizon. The page is the backdrop, and the scene only adds the objects, a pool of light and their shadows. A paper disc behind the monitor and the mat under the keyboard carry the orange. The navigation bar has no edge until the hero has scrolled away. From 1280px the desk stands beside the text; below that it stands under it.
 
 `src/scene/layout.js` decides where the desk goes for any size. The page places the still image with it and the scene places the camera with it, so one replaces the other without a jump. A test checks that the desk never touches the text.
 
+With a mouse, a label follows the pointer and says what a click would do.
+
 ## Current jobs
 
-A job that is current gets the `Live` mark: a pulsing dot and the words "Working now". In the hero a light also runs around its card. Remove `live` when a job ends.
+A job that is current gets the `Live` badge: a solid orange pill with a pulsing dot and the words "Active now". It is the only solid pill on the site. In the hero a light also runs around its card. The length of time is counted from `start` in `src/data/profile.js`. Remove `live` when a job ends.
 
 ## The desk
 
