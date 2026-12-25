@@ -5,14 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npx vite build",
+    "build": "vite build",
     "lint": "eslint . --fix",
     "lint:check": "eslint .",
     "preview": "vite preview",
     "clean": "rm -rf dist node_modules/.vite",
     "build:prod": "npm run clean && npm run build",
     "install:clean": "npm cache clean --force && npm install --no-optional",
-    "install:force": "rmdir /s /q node_modules 2>nul & del package-lock.json 2>nul & npm install"
+    "install:force": "rmdir /s /q node_modules 2>nul & del package-lock.json 2>nul & npm install",
+    "test": "node --test src/lab/*.test.js",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
