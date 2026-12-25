@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer, RoundedBox, useTexture } from '@react-three/drei'
 import { CanvasTexture, Color, ImageLoader, InstancedBufferAttribute, MathUtils, NeutralToneMapping, Object3D, SRGBColorSpace, Vector3 } from 'three'
@@ -114,6 +114,51 @@ function CameraRig({ wrap, shot, hint, scroll }) {
 
 const Aluminium = (props) => <meshStandardMaterial color="#e6e4e2" metalness={0.85} roughness={0.36} {...props} />
 
+const wipe = {
+  vertex: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragment: `
+    uniform sampler2D before, after;
+    uniform float progress;
+    uniform vec3 edge;
+    varying vec2 vUv;
+    void main() {
+      float line = progress * 1.3 - 0.15 + 0.05 * sin(vUv.y * 5.0 + progress * 4.0);
+      float near = exp(-pow((vUv.x - line) / 0.05, 2.0)) * step(0.001, progress) * step(progress, 0.999);
+      vec2 bent = vec2(clamp(vUv.x + near * 0.035, 0.0, 1.0), vUv.y);
+      vec3 color = mix(texture2D(after, bent).rgb, texture2D(before, bent).rgb, smoothstep(line - 0.012, line + 0.012, vUv.x));
+      gl_FragColor = vec4(mix(color, edge, near * 0.85), 1.0);
+      #include <colorspace_fragment>
+    }`,
+}
+
+// Changing project sweeps the new picture across the screen behind an orange edge.
+function Screen({ texture }) {
+  const { invalidate } = useThree()
+  const uniforms = useMemo(() => ({ before: { value: texture }, after: { value: texture }, progress: { value: 1 }, edge: { value: new Color('#ff6a2b') } }), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const start = useRef(0)
+  useEffect(() => {
+    if (uniforms.after.value === texture) return
+    uniforms.before.value = uniforms.progress.value > 0.5 ? uniforms.after.value : uniforms.before.value
+    uniforms.after.value = texture
+    uniforms.progress.value = 0
+    start.current = performance.now()
+    invalidate()
+  }, [texture, uniforms, invalidate])
+  useFrame(() => {
+    const p = uniforms.progress
+    if (p.value >= 1) return
+    const t = Math.min((performance.now() - start.current) / 850, 1)
+    p.value = 1 - (1 - t) ** 3
+    invalidate()
+  })
+  return (
+    <mesh position={[0, SCREEN.y, SCREEN.z]}>
+      <planeGeometry args={[SCREEN.w, SCREEN.h]} />
+      <shaderMaterial args={[{ uniforms, vertexShader: wipe.vertex, fragmentShader: wipe.fragment }]} toneMapped={false} />
+    </mesh>
+  )
+}
+
 function Monitor({ texture, target }) {
   return (
     <group>
@@ -124,10 +169,7 @@ function Monitor({ texture, target }) {
         <RoundedBox args={[4.33, 2.77, 0.02]} radius={0.0099} smoothness={3} position={[0, SCREEN.y, -0.513]}>
           <meshPhysicalMaterial color="#080706" roughness={0.18} clearcoat={1} clearcoatRoughness={0.06} />
         </RoundedBox>
-        <mesh position={[0, SCREEN.y, SCREEN.z]}>
-          <planeGeometry args={[SCREEN.w, SCREEN.h]} />
-          <meshBasicMaterial map={texture} toneMapped={false} />
-        </mesh>
+        <Screen texture={texture} />
       </group>
       <RoundedBox args={[1.3, 1.35, 0.055]} radius={0.027} smoothness={4} position={[0, 0.69, -0.86]} rotation={[0.2, 0, 0]} castShadow>
         <Aluminium />
@@ -139,19 +181,27 @@ function Monitor({ texture, target }) {
   )
 }
 
-function Keyboard() {
+function Keyboard({ ripple }) {
   const caps = useRef(null)
   const labels = useRef(null)
   const { invalidate } = useThree()
   const cap = useMemo(() => capGeometry(1, 0.085, 0.156, 0.026, 0.88), [])
   const legends = useMemo(legendTexture, [])
-  const press = useMemo(() => ({ now: new Float32Array(keyboard.length), over: -1, moving: true }), [])
+  const press = useMemo(() => ({ now: new Float32Array(keyboard.length), over: -1, moving: true, waves: [] }), [])
   useEffect(() => () => { cap.dispose(); legends.dispose() }, [cap, legends])
 
+  press.wave = (i) => {
+    let depth = 0
+    for (const w of press.waves) {
+      const t = (performance.now() - w.start) / 1000 - Math.hypot(keyboard[i].x - w.x, keyboard[i].z * 1.6) * 0.3
+      if (t > 0 && t < 0.3) depth += Math.sin((t / 0.3) * Math.PI)
+    }
+    return Math.min(depth, 1)
+  }
   const place = useCallback(() => {
     const o = new Object3D()
     keyboard.forEach((k, i) => {
-      const y = 0.158 - press.now[i] * 0.03
+      const y = 0.158 - (press.now[i] + press.wave(i)) * 0.036
       o.rotation.set(0, 0, 0)
       o.position.set(k.x, y, k.z)
       o.scale.set(k.w, 1, 1)
@@ -175,10 +225,19 @@ function Keyboard() {
     place()
   }, [place])
 
+  // A new choice on the pad sends a wave across the keyboard, starting from the side it came from.
+  useEffect(() => {
+    if (!ripple.count) return
+    press.waves.push({ start: performance.now(), x: ripple.x })
+    press.moving = true
+    invalidate()
+  }, [ripple, press, invalidate])
+
   // The key under the pointer goes down, the way a finger would press it.
   useFrame((_, dt) => {
     if (!press.moving) return
-    let left = 0
+    press.waves = press.waves.filter((w) => performance.now() - w.start < 1300)
+    let left = press.waves.length
     keyboard.forEach((_, i) => {
       const to = i === press.over ? 1 : 0
       press.now[i] = Math.abs(to - press.now[i]) < 0.01 ? to : damp(press.now[i], to, 20, Math.min(dt, 0.05))
@@ -234,7 +293,7 @@ function markTexture(image, color) {
   return texture
 }
 
-function ProjectKey({ position, mark, active, target }) {
+function ProjectKey({ position, mark, active, target, hop }) {
   const cap = useRef(null)
   const material = useRef(null)
   const push = useRef(0)
@@ -259,6 +318,12 @@ function ProjectKey({ position, mark, active, target }) {
     const settled = push.current < 0.004 && cap.current.position.y === goal && Math.abs(material.current.color.r - (active ? colors.on : colors.off).r) < 0.004
     if (!settled) invalidate()
   })
+  // Part of the welcome: the four keys are pressed one after another.
+  useEffect(() => {
+    if (!hop) return
+    const id = setTimeout(() => { push.current = 1; invalidate() }, hop)
+    return () => clearTimeout(id)
+  }, [hop, invalidate])
   const hover = (value) => { hovered.current = value; invalidate() }
   return (
     <group position={position}>
@@ -351,6 +416,22 @@ function Desk({ wrap, shot, hint, scroll, selected, onSelect, onOpen, onProfile,
   const marks = useLoader(ImageLoader, featured.map((p) => `/media/marks/${p.slug}.svg`))
   const active = featured.findIndex((p) => p.slug === selected)
   const drawn = useRef(false)
+  const [ripple, setRipple] = useState({ count: 0, x: 0 })
+  const [welcome, setWelcome] = useState(false)
+  const calm = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  const last = useRef(active)
+
+  // The scene starts exactly where the still image was, then comes alive once.
+  useEffect(() => {
+    if (calm || window.scrollY > 200) return
+    const id = setTimeout(() => { setWelcome(true); setRipple({ count: 1, x: -1.4 }) }, 350)
+    return () => clearTimeout(id)
+  }, [calm])
+  useEffect(() => {
+    if (last.current === active) return
+    last.current = active
+    if (!calm) setRipple((r) => ({ count: r.count + 1, x: 1.6 }))
+  }, [active, calm])
 
   useLayoutEffect(() => {
     textures.forEach((t) => {
@@ -393,14 +474,14 @@ function Desk({ wrap, shot, hint, scroll, selected, onSelect, onOpen, onProfile,
       <Room />
       <ContactShadows frames={1} position={[0, 0.0262, 0.4]} scale={[11, 7]} far={1.1} blur={1.7} resolution={1024} opacity={0.55} color="#5a2a12" />
       <Monitor texture={textures[active]} target={target(`Open the ${featured[active].name} case study`, onOpen)} />
-      <Keyboard />
+      <Keyboard ripple={ripple} />
       <group position={[1.58, 0.02, 1.62]}>
         <RoundedBox args={[1.05, 0.11, 1.05]} radius={0.05} smoothness={5} position={[0, 0.06, 0]} castShadow receiveShadow>
           <Aluminium color="#dcd9d6" />
         </RoundedBox>
         {featured.map((p, i) => (
           <ProjectKey
-            key={p.slug} mark={marks[i]} active={i === active}
+            key={p.slug} mark={marks[i]} active={i === active} hop={welcome && 500 + i * 130}
             position={[(i % 2 - 0.5) * 0.48, 0, (Math.floor(i / 2) - 0.5) * 0.48]}
             target={target(i === active ? `${p.name} is on the screen` : `Show ${p.name}`, () => onSelect(p.slug))}
           />

@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useOpenProject } from './useOpenProject'
 import { bySlug, picture } from '../data/projects'
 
 const DeskScene = lazy(() => import('../scene/DeskScene'))
@@ -19,6 +20,7 @@ export default function DeskStage({ wrap, mode, selected, onSelect }) {
   const hint = useRef(null)
   const [over, setOver] = useState(null)
   const navigate = useNavigate()
+  const openProject = useOpenProject()
   const project = bySlug(selected)
 
   // Text, buttons and the still image come first. The 3D code loads once the browser is free.
@@ -32,7 +34,7 @@ export default function DeskStage({ wrap, mode, selected, onSelect }) {
   const showScene = mode.live && ready
 
   return (
-    <div data-stage={showScene ? 'webgl' : 'still'} className="relative aspect-[16/10] min-h-0 overflow-hidden lg:aspect-auto lg:flex-1">
+    <div data-picture={selected} data-stage={showScene ? 'webgl' : 'still'} className="relative aspect-[16/10] min-h-0 overflow-hidden lg:aspect-auto lg:flex-1">
       <img
         src={`/media/desk-${selected}.webp`}
         alt={`A desk with a monitor, a keyboard and a framed photo. The screen shows ${project.name}.`}
@@ -42,7 +44,7 @@ export default function DeskStage({ wrap, mode, selected, onSelect }) {
       {mode.live && idle && (
         <SceneBoundary onFail={mode.fail}>
           <Suspense fallback={null}>
-            <DeskScene wrap={wrap} shot={shot} scroll={mode.scroll} selected={selected} onSelect={onSelect} hint={hint} onHint={setOver} onOpen={() => navigate(`/work/${selected}`)} onProfile={() => navigate('/#profile')}
+            <DeskScene wrap={wrap} shot={shot} scroll={mode.scroll} selected={selected} onSelect={onSelect} hint={hint} onHint={setOver} onOpen={() => openProject(selected)} onProfile={() => navigate('/#profile')}
               onReady={() => setReady(true)} onFail={mode.fail} />
           </Suspense>
         </SceneBoundary>
