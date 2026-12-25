@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { emptyRun, stateAt, push, step, canStep } from './replay.js'
+import { accesstradeDemo } from './accesstrade.js'
 import { paceDemo } from './pace.js'
 import { codementorDemo } from './codementor.js'
 import { chatlyDemo } from './chatly.js'
@@ -66,4 +67,16 @@ test('chatly: receipts off keeps Sent, a block saves nothing', () => {
 test('replay: rewinding and stepping gives the same result', () => {
   const run = stepAll(chatlyDemo, emptyRun)
   assert.deepEqual(stateAt(chatlyDemo, stepAll(chatlyDemo, { ...run, at: 0 })), stateAt(chatlyDemo, run))
+})
+
+test('accesstrade: the answer depends on the sign-in first, then on what still works', () => {
+  const outcome = (...sets) => {
+    const s = stateAt(accesstradeDemo, stepAll(accesstradeDemo, play(accesstradeDemo, sets.map(([field, value]) => ({ type: 'set', field, value })))))
+    return [s.result, s.done.length]
+  }
+  assert.deepEqual(outcome(), ['fresh', 2])
+  assert.deepEqual(outcome(['token', 'other'], ['service', 'down']), ['refused', 1])
+  assert.deepEqual(outcome(['token', 'expired']), ['signin', 1])
+  assert.deepEqual(outcome(['service', 'slow']), ['saved', 3])
+  assert.deepEqual(outcome(['service', 'down'], ['copy', 'none']), ['error', 3])
 })

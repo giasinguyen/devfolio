@@ -3,6 +3,9 @@ import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, Check } from '../components/icons'
 import { featured } from '../data/projects'
 import { useDemo } from './useDemo'
+import Mark from '../components/Mark'
+import { accesstradeDemo } from './accesstrade'
+import AccesstradeDemo from './AccesstradeDemo'
 import { paceDemo } from './pace'
 import { codementorDemo } from './codementor'
 import { chatlyDemo } from './chatly'
@@ -11,6 +14,12 @@ import CodeMentorDemo from './CodeMentorDemo'
 import ChatlyDemo from './ChatlyDemo'
 
 const demos = {
+  accesstrade: {
+    title: 'Request',
+    logic: accesstradeDemo,
+    View: AccesstradeDemo,
+    shows: 'The server checks who is asking before it does anything. When something behind it fails, the member still gets a clear answer, and the technical reason stays in the log.',
+  },
   pace: {
     title: 'Booking',
     logic: paceDemo,
@@ -72,7 +81,7 @@ function Demo({ slug }) {
 export default function Lab() {
   const { search, key } = useLocation()
   const asked = new URLSearchParams(search).get('demo')
-  const [tab, setTab] = useState(demos[asked] ? asked : 'pace')
+  const [tab, setTab] = useState(demos[asked] ? asked : 'accesstrade')
   const tabs = useRef({})
   useEffect(() => { if (demos[asked]) setTab(asked) }, [asked, key])
 
@@ -87,20 +96,20 @@ export default function Lab() {
   }
 
   return (
-    <section id="lab" aria-labelledby="lab-title" className="bg-orange py-20 lg:py-28">
+    <section id="lab" aria-labelledby="lab-title" className="on-orange bg-orange py-20 text-white lg:py-28">
       <div className="wrap">
         <h2 id="lab-title" className="h-section">Engineering Lab</h2>
-        <p className="measure mt-4 text-lg">Three interactive demos of the ideas behind those projects. They run in your browser with made-up data, and they are not copies of the real systems.</p>
+        <p className="measure mt-4 text-lg">Four interactive demos of the ideas behind those projects. They run in your browser with made-up data, and they are not copies of the real systems.</p>
         <div role="tablist" aria-label="Demos" className="mt-8 flex flex-wrap gap-2" onKeyDown={onKeyDown}>
           {featured.map((p) => (
-            <button key={p.slug} ref={(el) => { tabs.current[p.slug] = el }} type="button" role="tab" id={`tab-${p.slug}`} aria-controls={`panel-${p.slug}`} aria-selected={tab === p.slug} tabIndex={tab === p.slug ? 0 : -1} className="key key-tab" onClick={() => setTab(p.slug)}>
-              <img src={p.logo} alt="" width="26" height="26" className="rounded-md bg-white p-0.5" />
-              {p.name}: {demos[p.slug].title}
+            <button key={p.slug} ref={(el) => { tabs.current[p.slug] = el }} type="button" role="tab" id={`tab-${p.slug}`} aria-controls={`panel-${p.slug}`} aria-selected={tab === p.slug} tabIndex={tab === p.slug ? 0 : -1} className="key" onClick={() => setTab(p.slug)}>
+              <Mark slug={p.slug} />
+              {p.name.replace(' Global', '')}: {demos[p.slug].title}
             </button>
           ))}
         </div>
         {featured.map((p) => (
-          <div key={p.slug} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} hidden={tab !== p.slug} className="mt-4 overflow-hidden rounded-2xl bg-white">
+          <div key={p.slug} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} hidden={tab !== p.slug} className="mt-4 overflow-hidden rounded-2xl bg-white text-ink">
             <Demo slug={p.slug} />
           </div>
         ))}
