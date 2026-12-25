@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowOut, ArrowRight } from '../components/icons'
+import { Booking, Request } from '../components/Figures'
 import { usePageMeta } from '../components/usePageMeta'
 import { featured, picture } from '../data/projects'
 import { skillById } from '../data/skills'
@@ -18,13 +19,13 @@ function Study({ project, next }) {
     <article>
       <header className="wrap pb-12 pt-6">
         <Link to="/#work" className="link inline-flex min-h-11 items-center gap-1.5"><ArrowLeft size={18} aria-hidden="true" /> All work</Link>
-        <div className="mt-6 flex items-center gap-4 sm:gap-5">
+        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
           <img src={project.logo} alt="" width="72" height="72" className="size-14 rounded-2xl sm:size-[72px]" />
           <h1 className="text-[clamp(2.125rem,6vw,4.5rem)] tracking-[-0.035em]">{project.name}</h1>
         </div>
         <p className="mt-5 max-w-[34ch] text-[clamp(1.25rem,2.4vw,1.75rem)] font-medium leading-snug tracking-tight">{project.line}</p>
       </header>
-      <figure className="bg-orange">
+      <figure className="bg-orange text-white">
         <div className="wrap py-8 sm:py-14">
           <img {...picture(project)} sizes="(min-width: 1312px) 1232px, 92vw" alt={project.alt} width="1600" height="1000" fetchPriority="high" className="w-full rounded-2xl" />
           <figcaption className="mt-3">{project.imageNote}</figcaption>
@@ -49,6 +50,7 @@ function Study({ project, next }) {
               <h2 className="text-[clamp(1.5rem,2.4vw,2rem)]">{s.title}</h2>
               {s.tag && <p className="mt-2 text-[0.9375rem] font-semibold text-orange-deep">{s.tag}</p>}
               {s.body.map((p) => <p key={p} className="mt-3.5">{p}</p>)}
+              {s.figure && <div className="mt-6">{s.figure === 'booking' ? <Booking /> : <Request />}</div>}
               {s.note && <p className="mt-3.5 text-base text-muted">{s.note}</p>}
             </section>
           ))}

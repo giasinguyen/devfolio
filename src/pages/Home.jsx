@@ -9,7 +9,7 @@ import { profile } from '../data/profile'
 import Lab from '../lab/Lab'
 
 export default function Home() {
-  usePageMeta(`${profile.name} — ${profile.title}`, 'Nguyễn Trần Gia Sĩ is a software developer in Ho Chi Minh City who builds web and mobile applications with Java, Spring Boot and React.')
+  usePageMeta(`${profile.name} — ${profile.title}`, 'Nguyễn Trần Gia Sĩ is a software developer in Ho Chi Minh City at ACCESSTRADE Global who builds web and mobile applications with Java, Spring Boot and React.')
   return (
     <>
       <Hero />

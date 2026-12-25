@@ -27,7 +27,7 @@ export const skillGroups = [
     name: 'Between services',
     skills: [
       { id: 'kafka', name: 'Kafka', use: 'Events, an outbox and handling repeats once' },
-      { id: 'keycloak', name: 'Keycloak', use: 'Sign-in and roles across three web apps' },
+      { id: 'keycloak', name: 'Keycloak', use: 'Sign-in, roles and token checks on API routes' },
       { id: 'kong', name: 'Kong', use: 'One entry point with per-user limits' },
     ],
   },
@@ -35,6 +35,7 @@ export const skillGroups = [
     name: 'Frontend and mobile',
     skills: [
       { id: 'react', name: 'React', use: 'Every web interface on this page' },
+      { id: 'nuxt', name: 'Vue / Nuxt', use: 'The member app at ACCESSTRADE' },
       { id: 'nextjs', name: 'Next.js', use: 'Learner, lecturer and store apps' },
       { id: 'typescript', name: 'TypeScript', use: 'Web clients and NestJS services' },
       { id: 'reactnative', name: 'React Native', use: 'Chat, polls and calls on mobile' },
@@ -48,8 +49,8 @@ export const skillGroups = [
     skills: [
       { id: 'docker', name: 'Docker', use: 'Local stacks and deployed services' },
       { id: 'aws', name: 'AWS EC2 / S3', use: 'Hosting, and file and video storage' },
-      { id: 'cicd', name: 'CI/CD', use: 'Checks and deploys with GitHub Actions and GitLab CI' },
-      { id: 'testing', name: 'Automated tests', use: 'Unit tests with Jest and Node, browser tests with Playwright' },
+      { id: 'cicd', name: 'CI/CD', use: 'Jenkins at work, GitHub Actions and GitLab CI elsewhere' },
+      { id: 'testing', name: 'Automated tests', use: 'Integration tests in Java, Jest, and Playwright in the browser' },
     ],
   },
 ]

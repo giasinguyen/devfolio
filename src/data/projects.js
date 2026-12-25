@@ -2,6 +2,34 @@
 // Images live in public/media/work as <image>-1600.webp and <image>-800.webp.
 export const projects = [
   {
+    slug: 'accesstrade',
+    name: 'ACCESSTRADE Global',
+    subtitle: 'Affiliate marketing network',
+    logo: '/media/logos/accesstrade-mark.webp',
+    image: 'accesstrade',
+    ratio: '16 / 10',
+    alt: 'Public home page of ACCESSTRADE Global with the flags of the countries it works in',
+    imageNote: 'Public home page of accesstrade.global. The screens I work on are private, so they are not shown.',
+    kind: 'My main job',
+    role: 'Software Developer',
+    period: 'Since Jun 2026',
+    tech: ['java', 'spring', 'security', 'postgresql', 'redis', 'keycloak', 'nuxt', 'docker', 'cicd', 'testing'],
+    line: 'Services that stay predictable when a token is wrong or something behind them is down.',
+    summary:
+      'My main job is at ACCESSTRADE Global, an affiliate marketing network across Japan and Southeast Asia. I build Java and Spring Boot services and the web screens in front of them: what members see, what staff use every day and what partners sign in to. Much of my work is about the unhappy path. Who is really asking, what if a dependency is slow, and what does the person see then?',
+    links: [{ label: 'accesstrade.global', href: 'https://accesstrade.global' }],
+    study: [
+      { title: 'Context', body: ['ACCESSTRADE connects shops with the people and sites that promote them. I joined in June 2026. With a team of developers I work on one family of products: Java and Spring Boot services, a web app for members, a console for staff and a portal for partners.'] },
+      { title: 'The constraint', body: ['These screens show people their own records, and staff can change them. A request must never reach the wrong account. And when something behind the screen is slow, nobody should be left with a spinner or an answer that is quietly wrong.'] },
+      { title: 'My part', body: ['I write endpoints with their contract, data access and tests. I build screens in the staff console and the partner portal, and I work on the member app. I also look after parts of the build and the checks on pull requests.', 'It is shared code. My team lead and colleagues own large parts of it and review what I write.'] },
+      { title: 'Decision: the token says who is asking', body: ['The account a request acts for is read from a verified Keycloak token, never from a value the caller can change. If the token has expired or belongs to someone else, the request stops before it touches any data.'] },
+      { title: 'Decision: fail quickly, then say what is known', body: ['Calls to databases, caches and other services have short time limits. When one fails, the service shows the last saved copy or answers with a clear “try again”. The technical reason stays in our logs, and even there we keep the status, not the other side’s full reply.', 'The cost is that a saved copy can be a little out of date. That is fine for a list. It is not fine for an action, so an action gets the clear error instead.'], figure: 'request' },
+      { title: 'How I checked it', body: ['Integration tests run against a real PostgreSQL that starts with the test. They cover expired tokens, two identical requests at the same moment and a cache that is down. Jenkins runs them on every pull request, together with style and architecture rules.'] },
+      { title: 'What review taught me', body: ['Most comments I get ask for the test that proves an edge case. Many of my commits are exactly that: a case a reviewer named, and the test that covers it.'] },
+      { title: 'What is not shown', body: ['Code, screens and names of internal systems are private, so this page describes the work in general terms. The Lab demo was written for this site.'] },
+    ],
+  },
+  {
     slug: 'pace',
     name: 'Pace',
     subtitle: 'Fitness software',
@@ -15,7 +43,7 @@ export const projects = [
     period: 'Since Aug 2026',
     line: 'Clients choose sessions, coaches review them, and the choice survives the trip.',
     summary:
-      'At Pace I work on booking. A client picks one or more training sessions in the app, then a coach opens the request, checks the calendar and approves it. What I care about is that the sessions the coach approves are exactly the ones the client picked, from the phone screen to the record on the server. Club members book this way in the Active Fox and Ikizen Grand apps.',
+      'Alongside my main job I work on booking at Pace, which makes apps for gyms and coaches. A client picks training sessions, a coach checks the calendar and approves. My job is to make sure the approved sessions are exactly the ones the client picked. Members use this in the Active Fox and Ikizen Grand apps.',
     links: [
       { label: 'pace.training', href: 'https://pace.training' },
       { label: 'Active Fox on the App Store', href: 'https://apps.apple.com/vn/app/active-fox/id6793231893' },
@@ -25,7 +53,7 @@ export const projects = [
       { title: 'Context', body: ['Pace builds software for gyms, studios and independent coaches. Clubs can give their members an app of their own. I work on that family of products: Active Fox, ROAR and Ikizen Grand.'] },
       { title: 'The problem', body: ['A booking request has to wait for a person. Between the moment a client picks sessions and the moment a coach reads the request, a place can fill up or the coach’s day can change. If any step works the list out again, the client may end up with sessions they never chose.'] },
       { title: 'My part', body: ['I worked on how clients choose training sessions and how coaches review those requests, on the mobile side and in the API behind it.', 'Product design, the club back office and the rest of the platform are the work of the wider team.'] },
-      { title: 'Decision: the client’s selection is the source', body: ['The request carries the chosen sessions themselves. The coach sees that same list, and approving acts on that list. No screen rebuilds it from a calendar view.', 'The cost is that a list can go stale while it waits. That is why the coach checks the calendar before approving. The Lab demo shows what happens when one session has gone.'] },
+      { title: 'Decision: the client’s selection is the source', figure: 'booking', body: ['The request carries the chosen sessions themselves. The coach sees that same list, and approving acts on that list. No screen rebuilds it from a calendar view.', 'The cost is that a list can go stale while it waits. That is why the coach checks the calendar before approving. The Lab demo shows what happens when one session has gone.'] },
       { title: 'What I’d improve', body: ['When a session is no longer open, I’d like the client to see why, next to the closest open times, before sending a new request. This is an idea and has not been built.'] },
       { title: 'What is not shown', body: ['The code and internal screens are private. The pictures come from public App Store pages. The Lab demo was written for this site and uses made-up sessions.'] },
     ],
