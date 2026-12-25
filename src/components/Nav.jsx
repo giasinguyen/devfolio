@@ -36,8 +36,23 @@ function useCurrentSection(pathname) {
   return current
 }
 
+// While the hero is behind the bar, the bar takes its colour.
+function useOverHero(pathname) {
+  const [over, setOver] = useState(pathname === '/')
+  useEffect(() => {
+    const hero = document.getElementById('top')
+    setOver(Boolean(hero))
+    if (!hero) return
+    const observer = new IntersectionObserver(([e]) => setOver(e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' })
+    observer.observe(hero)
+    return () => observer.disconnect()
+  }, [pathname])
+  return over
+}
+
 export default function Nav() {
   const { pathname } = useLocation()
+  const overHero = useOverHero(pathname)
   const current = useCurrentSection(pathname)
   const [open, setOpen] = useState(false)
 
@@ -56,7 +71,7 @@ export default function Nav() {
       to={`/#${id}`}
       onClick={() => setOpen(false)}
       aria-current={current === id ? 'location' : undefined}
-      className={`${extra} relative font-medium transition-colors hover:text-orange-deep aria-[current]:text-orange-deep`}
+      className={`${extra} relative font-medium transition-colors ${overHero && slides ? 'hover:underline hover:decoration-2 hover:underline-offset-8' : 'text-ink hover:text-orange-deep'} aria-[current]:text-orange-deep`}
     >
       {label}
       {slides && current === id && <motion.span layoutId="nav-mark" aria-hidden="true" className="absolute inset-x-3 bottom-1 h-[3px] rounded-full bg-orange" transition={snap} />}
@@ -64,10 +79,10 @@ export default function Nav() {
   )
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
+    <header className={`sticky top-0 z-40 transition-colors duration-300 ${overHero ? 'bg-orange text-white' : 'bg-white shadow-[0_1px_0_var(--color-line)]'}`}>
       <nav aria-label="Main" className="wrap flex h-16 items-center justify-between">
         <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-          <img src="/media/logos/giasi.webp" alt="" width="36" height="36" />
+          <img src="/media/logos/giasi.webp" alt="" width="40" height="40" className="rounded-full bg-white p-0.5" />
           {profile.shortName}
         </Link>
         <div className="hidden items-center gap-1 md:flex">
@@ -78,7 +93,7 @@ export default function Nav() {
           <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
         </button>
       </nav>
-      <motion.span aria-hidden="true" className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-orange" style={{ scaleX: progress }} />
+      <motion.span aria-hidden="true" className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-orange" style={{ scaleX: progress, opacity: overHero ? 0 : 1 }} />
       <div id="mobile-menu" hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-white shadow-lg shadow-ink/10 md:hidden">
         <ul className="wrap py-3">
           {items.map(([id, label], i) => <li key={id} className="rise" style={{ '--at': `${i * 40}ms`, '--from': '0.75rem' }}>{link(id, label, 'flex min-h-12 items-center text-xl')}</li>)}
