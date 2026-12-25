@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { motion, useScroll, useSpring } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
+import { snap } from './ease'
 import { profile } from '../data/profile'
 
 const items = [
@@ -46,14 +48,18 @@ export default function Nav() {
     return () => window.removeEventListener('keydown', close)
   }, [open])
 
-  const link = (id, label, extra) => (
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 40, restDelta: 0.001 })
+
+  const link = (id, label, extra, slides) => (
     <Link
       to={`/#${id}`}
       onClick={() => setOpen(false)}
       aria-current={current === id ? 'location' : undefined}
-      className={`${extra} font-medium decoration-orange decoration-[3px] underline-offset-8 hover:underline aria-[current]:underline`}
+      className={`${extra} relative font-medium transition-colors hover:text-orange-deep aria-[current]:text-orange-deep`}
     >
       {label}
+      {slides && current === id && <motion.span layoutId="nav-mark" aria-hidden="true" className="absolute inset-x-3 bottom-1 h-[3px] rounded-full bg-orange" transition={snap} />}
     </Link>
   )
 
@@ -65,16 +71,17 @@ export default function Nav() {
           {profile.shortName}
         </Link>
         <div className="hidden items-center gap-1 md:flex">
-          {items.map(([id, label]) => <span key={id}>{link(id, label, 'inline-flex min-h-11 items-center px-3 text-[0.9375rem]')}</span>)}
+          {items.map(([id, label]) => <span key={id}>{link(id, label, 'inline-flex min-h-11 items-center px-3 text-[0.9375rem]', true)}</span>)}
         </div>
         <button type="button" className="-mr-2 grid size-11 place-items-center md:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
           {open ? <X strokeWidth={1.75} /> : <Menu strokeWidth={1.75} />}
           <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
         </button>
       </nav>
+      <motion.span aria-hidden="true" className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-orange" style={{ scaleX: progress }} />
       <div id="mobile-menu" hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-white shadow-lg shadow-ink/10 md:hidden">
         <ul className="wrap py-3">
-          {items.map(([id, label]) => <li key={id}>{link(id, label, 'flex min-h-12 items-center text-xl')}</li>)}
+          {items.map(([id, label], i) => <li key={id} className="rise" style={{ '--at': `${i * 40}ms`, '--from': '0.75rem' }}>{link(id, label, 'flex min-h-12 items-center text-xl')}</li>)}
         </ul>
       </div>
     </header>
