@@ -5,6 +5,7 @@ import { ArrowRight, ArrowOut } from './icons'
 import { bySlug, picture } from '../data/projects'
 import { Journey, Reads, Request } from './Figures'
 import Live from './Live'
+import { soFar } from './soFar'
 import { Pan, Uncover, Words } from './Motion'
 import ProjectLink from './ProjectLink'
 
@@ -25,12 +26,12 @@ function Heading({ project }) {
   )
 }
 
-function Links({ project, onOrange = false }) {
+function Links({ project }) {
   const main = project.links[0]
-  const link = `link inline-flex min-h-11 items-center gap-1 ${onOrange ? 'link-invert' : ''}`
+  const link = 'link inline-flex min-h-11 items-center gap-1'
   return (
     <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-      <ProjectLink slug={project.slug} className={`btn ${onOrange ? 'btn-invert' : ''}`}>
+      <ProjectLink slug={project.slug} className="btn">
         Read case study<span className="sr-only"> about {project.name}</span> <ArrowRight size={19} aria-hidden="true" />
       </ProjectLink>
       <Link to={`/?demo=${project.slug}#lab`} className={link}>Try the demo</Link>
@@ -50,22 +51,24 @@ function Jobs() {
   const lift = useTransform(scrollYProgress, [0, 1], [140, 0])
   return (
     <div ref={ref} className="grid gap-6 lg:grid-cols-12">
-      <motion.article style={calm ? undefined : { scale }} className="flex origin-bottom-left flex-col rounded-3xl bg-orange p-6 text-white sm:p-10 lg:col-span-8">
-        <p className="self-start rounded-xl bg-white px-4 py-3"><img src="/media/logos/accesstrade.webp" alt="ACCESSTRADE logo" width="350" height="50" className="h-6 w-auto sm:h-7" /></p>
+      <motion.article style={calm ? undefined : { scale }} className="flex origin-bottom-left flex-col rounded-3xl bg-tint p-6 sm:p-10 lg:col-span-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <img src="/media/logos/accesstrade.webp" alt="ACCESSTRADE logo" width="350" height="50" className="h-7 w-auto sm:h-8" />
+          <Live />
+        </div>
         <h3 className="mt-6 text-[clamp(2rem,3.6vw,3rem)]">{at.name}</h3>
-        <p className="mt-2 font-medium">{at.kind}. {at.role}. {at.period}.</p>
-        <Live className="mt-3 font-semibold" />
+        <p className="mt-2 text-muted"><span className="font-semibold text-ink">{at.kind}</span>. {at.role}. {at.period}, {soFar('2026-06')}.</p>
         <p className="measure mt-4 text-lg leading-relaxed">{at.summary}</p>
-        <Links project={at} onOrange />
-        <div className="mt-9"><Request onOrange /></div>
+        <Links project={at} />
+        <div className="mt-9"><Request /></div>
         <figure className="mt-9">
           <Uncover><img {...picture(at)} data-picture="accesstrade" sizes="(min-width: 1024px) 50vw, 88vw" alt={at.alt} width="1600" height="1000" loading="lazy" className="aspect-[16/8] w-full object-cover object-top" /></Uncover>
-          <figcaption className="mt-3 text-[0.9375rem]">{at.imageNote}</figcaption>
+          <figcaption className="mt-3 text-[0.9375rem] text-muted">{at.imageNote}</figcaption>
         </figure>
       </motion.article>
-      <motion.article style={calm ? undefined : { y: lift }} className="flex flex-col rounded-3xl bg-tint p-6 sm:p-8 lg:col-span-4">
+      <motion.article style={calm ? undefined : { y: lift }} className="flex flex-col rounded-3xl border border-line bg-white p-6 sm:p-8 lg:col-span-4">
         <Heading project={pace} />
-        <Live className="mt-3 font-semibold text-orange-deep" />
+        <p className="mt-3"><Live /></p>
         <p className="mt-4">{pace.summary}</p>
         <Links project={pace} />
         <figure className="mt-8 flex flex-1 flex-col">

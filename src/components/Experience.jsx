@@ -2,11 +2,12 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowOut } from './icons'
 import Live from './Live'
+import { soFar } from './soFar'
 import { Words } from './Motion'
 import { arrive, once, snap } from './ease'
 import { education, jobs } from '../data/profile'
 
-function Entry({ live, logo, wideLogo, name, href, title, period, children }) {
+function Entry({ live, start, logo, wideLogo, name, href, title, period, children }) {
   return (
     <li className="relative grid gap-x-14 gap-y-5 py-10 lg:grid-cols-12">
       <motion.span aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-line" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={once} transition={{ duration: 1.1, ease: arrive }} />
@@ -16,8 +17,8 @@ function Entry({ live, logo, wideLogo, name, href, title, period, children }) {
         </motion.div>
         <h3 className="mt-4 text-2xl"><Words delay={0.08}>{name}</Words></h3>
         <p className="mt-1 font-semibold">{title}</p>
-        <p className="text-muted">{period}</p>
-        {live && <p className="mt-2 font-semibold text-orange-deep"><Live /></p>}
+        <p className="text-muted">{period}{start && `, ${soFar(start)}`}</p>
+        {live && <p className="mt-3"><Live /></p>}
         {href && <a href={href} className="link mt-1 inline-flex min-h-11 items-center gap-1">{new URL(href).host} <ArrowOut size={16} aria-hidden="true" /></a>}
       </div>
       <div className="measure lg:col-span-8">{children}</div>

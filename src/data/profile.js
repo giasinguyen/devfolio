@@ -25,7 +25,8 @@ export const jobs = [
     wideLogo: true,
     title: 'Software Developer',
     period: 'Jun 2026 to now',
-    since: 'since Jun 2026',
+    since: 'Since Jun 2026',
+    start: '2026-06',
     about: 'ACCESSTRADE runs an affiliate marketing network across Japan and Southeast Asia.',
     points: [
       'Build Java and Spring Boot services, from the API contract to the database.',
@@ -45,7 +46,8 @@ export const jobs = [
     logo: '/media/logos/pace.webp',
     title: 'Software Developer',
     period: 'Aug 2026 to now',
-    since: 'since Aug 2026',
+    since: 'Since Aug 2026',
+    start: '2026-08',
     about: 'Pace makes software for gyms, studios and coaches, including the member apps that clubs give to their clients.',
     points: [
       'Work on how clients choose training sessions and how coaches review those requests, for Active Fox, ROAR and Ikizen Grand.',
