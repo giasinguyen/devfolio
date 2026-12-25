@@ -27,17 +27,19 @@ async function save(page, png, file, [width, height] = [], type = 'image/webp') 
   await writeFile(file, Buffer.from(data, 'base64'))
 }
 
+// Below 1280px the desk stands in the middle of its own stage, which is the view the still images need.
 async function posters() {
-  const page = await open(1600, 1000)
+  const page = await open(1120, 700, 1600 / 1120)
   await page.addStyleTag({ content: `
-    header, #work, #lab, #experience, #skills, #profile, #contact, footer { display: none !important; }
-    [data-stage] { position: fixed !important; inset: 0; z-index: 99; }
+    html, body, #root, main, section, section div { background: transparent !important; }
+    header, footer, main > :not(#top), #top .wrap { visibility: hidden !important; }
+    [data-stage] { position: fixed !important; inset: 0; z-index: 99; aspect-ratio: auto !important; max-height: none !important; }
     [data-stage] > :not(.desk) { display: none !important; }
   ` })
   for (const [slug, name] of [['accesstrade', 'ACCESSTRADE'], ['pace', 'Pace'], ['codementor', 'CodeMentor'], ['chatly', 'Chatly']]) {
     await page.evaluate((label) => [...document.querySelectorAll('.picker .key')].find((b) => b.textContent.trim() === label).click(), name)
-    await page.waitForTimeout(1100)
-    await save(page, await page.screenshot(), `public/media/desk-${slug}.webp`)
+    await page.waitForTimeout(1900)
+    await save(page, await page.screenshot({ omitBackground: true }), `public/media/desk-${slug}.webp`)
   }
 }
 
@@ -49,10 +51,10 @@ async function pictures() {
 }
 
 async function share() {
-  const page = await open(1200, 694)
-  await page.addStyleTag({ content: 'header { display: none !important } .sticky { top: 0 !important; height: 630px !important }' })
+  const page = await open(1440, 820)
+  await page.addStyleTag({ content: 'header { visibility: hidden !important } .live-card::before, [data-stage] p { display: none !important }' })
   await page.waitForTimeout(500)
-  await save(page, await page.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 630 } }), 'public/media/share.jpg', [], 'image/jpeg')
+  await save(page, await page.screenshot({ clip: { x: 0, y: 64, width: 1440, height: 756 } }), 'public/media/share.jpg', [1200, 630], 'image/jpeg')
 }
 
 await Promise.all([posters(), pictures()])

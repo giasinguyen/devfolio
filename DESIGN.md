@@ -27,9 +27,19 @@ Geist for everything, self-hosted, with the Vietnamese subset. Geist Mono only f
 
 The key with a thick lower edge comes from the desk scene. It is used for the project picker and the Lab controls, and nowhere else. A key is a white cap with an orange mark, or an orange cap with a white mark. The marks in `public/media/marks` are the real logos traced into one colour, so a row of keys never mixes brand colours. Full-colour logos stay beside headings.
 
+## The hero
+
+One orange stage with no panels, borders or horizon. The page colour is the backdrop, and the scene only adds the objects, a pool of light and their shadows on top of it. The navigation bar takes the same colour until the hero has scrolled away. From 1280px the desk stands beside the text; below that it stands under it.
+
+`src/scene/layout.js` decides where the desk goes for any size. The page places the still image with it and the scene places the camera with it, so one replaces the other without a jump. A test checks that the desk never touches the text.
+
+## Current jobs
+
+A job that is current gets the `Live` mark: a pulsing dot and the words "Working now". In the hero a light also runs around its card. Remove `live` when a job ends.
+
 ## The desk
 
-Aluminium, matte plastic and a felt mat, lit by soft panels defined in the scene. Shadows are soft and there are no outside model files. Moving the mouse leans the view, dragging turns it, and it settles back when released. A drag never counts as a click. The key under the pointer goes down.
+Aluminium, matte plastic and a felt mat, lit by soft panels defined in the scene. There are no outside model files. Moving the mouse leans the view, dragging turns it, and it settles back when released. A drag never counts as a click. The key under the pointer goes down.
 
 ## Motion
 
@@ -39,7 +49,7 @@ One idea runs through the site: press something and something travels.
 - **Figures.** A request visits its three steps, two chosen sessions move from step to step, and a message hops between lanes. They play once when seen, and again when the pointer enters.
 - **Lab.** Items keep their identity. The chips a client picked are the chips that land on the coach's screen, and a dot shows where a request or message is.
 - **Pages.** Opening a project carries its picture to the top of the case study, in browsers with view transitions.
-- **Reading.** Headings rise word by word from behind an edge, pictures are uncovered, rows fill from the left. Nothing loops except the three dots while a message is being sent.
+- **Reading.** Headings rise word by word from behind an edge, pictures are uncovered, rows fill from the left. Only two things loop: the mark on a current job, and the three dots while a message is being sent.
 
 Curves and springs are in `src/components/ease.js`: `arrive` for things that appear, `travel` for things that move between places, `snap` for presses. DOM motion uses Framer Motion, and the first view uses CSS so it starts with the first paint.
 
